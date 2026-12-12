@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="ru" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пульс — Веб-мессенджер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-rgb: 99, 102, 241;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+        input, textarea { user-select: text; }
+
+        /* Акцентные утилиты */
+        .bg-accent { background-color: var(--accent) !important; }
+        .text-accent { color: var(--accent) !important; }
+        .border-accent { border-color: var(--accent) !important; }
+        .bg-accent-soft { background-color: rgba(var(--accent-rgb), 0.14) !important; }
+        .ring-accent:focus { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25); border-color: var(--accent); }
+
+        /* Стиль Material You (Pixel Experience) */
+        body.style-material {
+            background: radial-gradient(circle at 12% 18%, rgba(var(--accent-rgb), 0.14), transparent 45%),
+                        radial-gradient(circle at 88% 82%, rgba(var(--accent-rgb), 0.12), transparent 45%),
+                        #f1f5f9;
+        }
+        html.dark body.style-material {
+            background: radial-gradient(circle at 12% 18%, rgba(var(--accent-rgb), 0.18), transparent 48%),
+                        radial-gradient(circle at 88% 82%, rgba(var(--accent-rgb), 0.14), transparent 48%),
+                        #0b1120;
+        }
+        body.style-material .surface-panel {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+        }
+        html.dark body.style-material .surface-panel {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Стиль Liquid Glass (Жидкое стекло в стиле iOS) */
+        body.style-glass {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.32) 0%, #e0e7ff 45%, #fce7f3 100%);
+        }
+        html.dark body.style-glass {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.28) 0%, #090d16 50%, #171226 100%);
+        }
+        body.style-glass .surface-panel {
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(26px) saturate(185%);
+            -webkit-backdrop-filter: blur(26px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 18px 40px -12px rgba(15, 23, 42, 0.16);
+        }
+        html.dark body.style-glass .surface-panel {
+            background: rgba(17, 24, 39, 0.58);
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 20px 44px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+        /* Анимации украшений профиля */
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+        @keyframes floatBalloon {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-8px) rotate(4deg); }
+        }
+        @keyframes snowFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(110px) rotate(180deg); opacity: 0; }
+        }
+        @keyframes neonPulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.65), inset 0 0 12px rgba(var(--accent-rgb), 0.35); }
+            50% { box-shadow: 0 0 26px rgba(var(--accent-rgb), 0.95), inset 0 0 18px rgba(var(--accent-rgb), 0.55); }
+        }
+        .decor-bulb { animation: twinkle 1.4s infinite ease-in-out; }
+        .decor-balloon { animation: floatBalloon 3.2s infinite ease-in-out; }
+        .decor-snow { animation: snowFall 3.6s infinite linear; }
+        .decor-neon-frame { animation: neonPulse 2.2s infinite ease-in-out; border: 2px solid var(--accent) !important; }
+
+        /* Уровни улучшения подарков */
+        .tier-0 { border-color: rgba(148, 163, 184, 0.3); }
+        .tier-1 { border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.25); }
+        .tier-2 { border-color: #a855f7; box-shadow: 0 0 16px rgba(168, 85, 247, 0.32); }
+        .tier-3 { border-color: #f59e0b; box-shadow: 0 0 18px rgba(245, 158, 11, 0.38); }
+        .tier-4 {
+            border-color: #f43f5e;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.5), 0 0 34px rgba(250, 204, 21, 0.3);
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(250, 204, 21, 0.14));
+        }
+
+        /* Видеокружки в стиле Telegram */
+        .video-circle-wrap {
+            width: 210px;
+            height: 210px;
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid var(--accent);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+        .video-circle-wrap video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body class="style-material text-slate-800 dark:text-slate-100 h-screen w-screen flex items-center justify-center p-0 sm:p-3 md:p-5 transition-colors duration-300">
+
+    <!-- Уведомления Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- ЭКРАН БЛОКИРОВКИ -->
+    <div id="banned-screen" class="hidden fixed inset-0 z-[110] bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-8 max-w-md w-full text-center">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-3xl mx-auto mb-4">⛔</div>
+            <h2 class="text-xl font-extrabold mb-2" data-i18n="banned_title">Аккаунт заблокирован</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6" data-i18n="banned_desc">Доступ к отправке сообщений и функциям мессенджера Пульс для этого аккаунта ограничен.</p>
+            <button type="button" onclick="handleLogoutCurrent()" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition">Выйти из аккаунта</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН АВТОРИЗАЦИИ И РЕГИСТРАЦИИ -->
+    <div id="auth-screen" class="w-full max-w-md mx-auto p-4 overflow-y-auto max-h-screen">
+        <div class="surface-panel rounded-3xl p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-accent text-white flex items-center justify-center text-2xl font-black shadow-lg">⚡</div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight">Пульс</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Облачный мессенджер нового поколения</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-2xl bg-black/5 dark:bg-white/10 hover:opacity-80 transition text-sm" title="Сменить тему">🌓</button>
+            </div>
+
+            <!-- Быстрый вход в сохранённые аккаунты -->
+            <div id="saved-accounts-auth-box" class="hidden mb-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Сохранённые аккаунты</p>
+                <div id="saved-accounts-auth-list" class="flex flex-col gap-2"></div>
+                <div class="my-4 border-t border-slate-200/70 dark:border-slate-700/70"></div>
+            </div>
+
+            <!-- Переключатель Вход / Регистрация -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/5 dark:bg-white/5 mb-5">
+                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-accent text-white shadow-sm transition">Вход</button>
+                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition">Регистрация</button>
+            </div>
+
+            <!-- Форма входа -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Юзернейм (@username)</label>
+                    <input type="text" id="login-username" required placeholder="например: alex_storm" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Пароль</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-sm font-medium">
+                </div>
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-2xl bg-accent hover:opacity-95 text-white font-bold text-sm shadow-lg transition">Войти в Пульс</button>
+            </form>
+
+            <!-- Форма регистрации -->
+            <form id="register-form" class="hidden space-y-4">
+                <div class="flex items-center gap-4">
+                    <div id="reg-avatar-preview" class="w-16 h-16 rounded-2xl bg-indigo-500 text-white flex items-center justify-center text-3xl font-bold overflow-hidden flex-shrink-0 shadow-md">🦊</div>
+                    <div class="flex-1">
+                        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold cursor-pointer hover:opacity-85 transition">
+                            <span>📷 Загрузить фото</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event, 'reg')">
+                        </label>
+                        <p class="text-[11px] text-slate-400 mt-1">Или выберите эмодзи и фон ниже</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Отображаемое имя</label>
+                    <input type="text" id="reg-name" required placeholder="Например: Артём" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Уникальный @username (латиница)</label>
+                    <input type="text" id="reg-username" required placeholder="artem_pulse" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Пароль</label>
+                    <input type="password" id="reg-password" required placeholder="Придумайте пароль" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-sm font-medium">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Аватар-эмодзи и цвет</label>
+                    <div id="reg-emoji-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
+                    <div id="reg-color-picker" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <button type="submit" id="reg-submit-btn" class="w-full py-3.5 rounded-2xl bg-accent hover:opacity-95 text-white font-bold text-sm shadow-lg transition">Создать аккаунт (+250 ⚡)</button>
+            </form>
+
+            <div id="back-to-saved-wrap" class="hidden mt-4 text-center">
+                <button type="button" onclick="cancelAddAccountReturn()" class="text-xs font-bold text-accent hover:underline">← Вернуться в текущий аккаунт</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ИНТЕРФЕЙС МЕССЕНДЖЕРА -->
+    <div id="app-screen" class="hidden w-full h-full max-w-6xl mx-auto surface-panel sm:rounded-3xl overflow-hidden flex relative">
+
+        <!-- ЛЕВАЯ ПАНЕЛЬ (СПИСОК ЧАТОВ И ПОИСК) -->
+        <aside id="sidebar-pane" class="w-full md:w-[350px] lg:w-[380px] border-r border-slate-200/70 dark:border-slate-700/60 flex flex-col h-full flex-shrink-0">
+            <!-- Шапка профиля -->
+            <div class="p-3.5 border-b border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between gap-2">
+                <div onclick="openSettingsModal('profile')" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
+                    <div id="sidebar-my-avatar" class="flex-shrink-0"></div>
+                    <div class="min-w-0">
+                        <p id="sidebar-my-name" class="text-sm font-extrabold truncate flex items-center gap-1 group-hover:text-accent transition">Пользователь</p>
+                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                            <span id="sidebar-my-login" class="font-mono truncate">@user</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[11px]" id="sidebar-pulses-badge">250 ⚡</span>
+                            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500" title="Синхронизация с облаком Firebase">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span data-i18n="cloud_status">Облако</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0">
+                    <button type="button" onclick="openGiftShopModal(null)" class="p-2.5 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 transition text-sm" title="Магазин подарков">🎁</button>
+                    <button type="button" onclick="openCreateGroupModal()" class="p-2.5 rounded-2xl bg-black/5 dark:bg-white/10 hover:bg-accent hover:text-white transition text-sm font-bold" title="Создать закрытую группу">＋</button>
+                    <button type="button" onclick="openSettingsModal('profile')" class="p-2.5 rounded-2xl bg-black/5 dark:bg-white/10 hover:opacity-80 transition text-sm" title="Настройки">⚙️</button>
+                </div>
+            </div>
+
+            <!-- Поиск по @username -->
+            <div class="p-3">
+                <div class="relative flex items-center">
+                    <span class="absolute left-3.5 text-slate-400 text-sm">🔍</span>
+                    <input type="text" id="chat-search-input" oninput="renderChatList()" data-i18n-placeholder="search_username_placeholder" placeholder="Найти людей по @username..." class="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-xs font-medium">
+                    <button type="button" id="clear-search-btn" onclick="clearChatSearch()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 text-xs font-bold px-1.5">✕</button>
+                </div>
+            </div>
+
+            <!-- Список диалогов (Избранное, личные чаты и закрытые группы) -->
+            <div id="chat-list-container" class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1"></div>
+        </aside>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ (ОКНО ДИАЛОГА) -->
+        <main id="chat-pane" class="hidden md:flex flex-1 flex-col h-full min-w-0 bg-black/[0.015] dark:bg-white/[0.015]">
+            <!-- Заглушка, когда чат не выбран -->
+            <div id="empty-chat-placeholder" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-20 h-20 rounded-3xl bg-accent-soft text-accent flex items-center justify-center text-4xl mb-4 shadow-sm">💬</div>
+                <h2 class="text-lg font-extrabold mb-1">Выберите чат или найдите собеседника</h2>
+                <p class="text-xs text-slate-400 max-w-sm leading-relaxed mb-4">Используйте поиск по <span class="font-mono text-accent">@username</span> слева, создайте закрытую группу или откройте «Избранное».</p>
+                <button type="button" onclick="openSavedMessagesChat()" class="px-4 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-md hover:opacity-90 transition">🔖 Открыть Избранное</button>
+            </div>
+
+            <!-- Активный диалог -->
+            <div id="active-chat-view" class="hidden flex-1 flex flex-col h-full min-h-0">
+                <!-- Шапка активного чата -->
+                <header class="px-4 py-3 border-b border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between gap-3 surface-panel">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button type="button" onclick="backToChatListMobile()" class="md:hidden p-2 rounded-xl bg-black/5 dark:bg-white/10 text-sm font-bold">←</button>
+                        <div onclick="handleHeaderProfileClick()" class="flex items-center gap-3 min-w-0 cursor-pointer">
+                            <div id="chat-header-avatar" class="flex-shrink-0"></div>
+                            <div class="min-w-0">
+                                <h3 id="chat-header-title" class="text-sm font-extrabold flex items-center gap-1 truncate">Чат</h3>
+                                <p id="chat-header-subtitle" class="text-xs text-slate-400 flex items-center gap-1.5 truncate">в сети</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" id="header-gift-btn" onclick="openGiftShopModal(state.activeChatPartner?.id)" class="px-3 py-2 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 text-xs font-bold flex items-center gap-1 transition">
+                            <span>🎁</span>
+                            <span class="hidden sm:inline" data-i18n="gift_btn_short">Подарок</span>
+                        </button>
+                        <button type="button" id="header-group-members-btn" onclick="openGroupInfoModal()" class="hidden px-3 py-2 rounded-2xl bg-black/5 dark:bg-white/10 hover:opacity-80 text-xs font-bold transition">👥 Участники</button>
+                    </div>
+                </header>
+
+                <!-- Лента сообщений -->
+                <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+                <!-- Индикатор печати -->
+                <div id="typing-indicator" class="hidden px-5 py-1 text-xs text-accent font-semibold flex items-center gap-1.5">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-accent animate-bounce"></span>
+                    <span id="typing-text">печатает...</span>
+                </div>
+
+                <!-- Панель эмодзи и стикеров -->
+                <div id="emoji-sticker-drawer" class="hidden border-t border-slate-200/60 dark:border-slate-700/50 surface-panel p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex gap-1.5">
+                            <button type="button" id="drawer-tab-emojis" onclick="switchDrawerTab('emojis')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold" data-i18n="tab_emojis">😊 Эмодзи</button>
+                            <button type="button" id="drawer-tab-stickers" onclick="switchDrawerTab('stickers')" class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold" data-i18n="tab_stickers">🎨 Стикеры</button>
+                        </div>
+                        <button type="button" onclick="toggleEmojiDrawer(false)" class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1">✕</button>
+                    </div>
+
+                    <!-- Контент Эмодзи -->
+                    <div id="drawer-emojis-content">
+                        <div id="emoji-categories-bar" class="flex gap-1.5 mb-2 overflow-x-auto pb-1"></div>
+                        <div id="emoji-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-1 max-h-40 overflow-y-auto text-xl"></div>
+                    </div>
+
+                    <!-- Контент Стикеров -->
+                    <div id="drawer-stickers-content" class="hidden">
+                        <div class="flex items-center gap-1.5 mb-2 overflow-x-auto pb-1">
+                            <button type="button" onclick="openStickerCreatorModal()" class="px-2.5 py-1 rounded-xl bg-accent text-white text-xs font-bold flex-shrink-0" data-i18n="new_pack_btn">+ Создать пак</button>
+                            <div id="sticker-packs-tabs" class="flex gap-1.5"></div>
+                        </div>
+                        <div id="sticker-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-40 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <!-- Панель записи голосового сообщения -->
+                <div id="voice-recording-bar" class="hidden px-4 py-3 border-t border-rose-500/30 bg-rose-500/10 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+                        <span class="text-xs font-bold text-rose-600 dark:text-rose-400" data-i18n="recording_in_progress">Запись голоса...</span>
+                        <span id="voice-timer" class="text-xs font-mono font-bold">00:00</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="cancelVoiceRecording()" class="px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 text-xs font-bold" data-i18n="cancel">Отмена</button>
+                        <button type="button" onclick="finishAndSendVoice()" class="px-4 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold shadow-sm" data-i18n="send_voice">Отправить</button>
+                    </div>
+                </div>
+
+                <!-- Панель ввода сообщения -->
+                <form id="message-form" class="p-3 border-t border-slate-200/60 dark:border-slate-700/50 flex items-center gap-1.5 surface-panel">
+                    <button type="button" onclick="toggleEmojiDrawer()" class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 text-lg transition" title="Эмодзи и стикеры">😊</button>
+
+                    <label class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 text-lg cursor-pointer transition" title="Прикрепить фото или видео">
+                        📎
+                        <input type="file" id="media-file-input" accept="image/*,video/*" class="hidden" onchange="handleMediaAttachment(event)">
+                    </label>
+
+                    <input type="text" id="message-input" oninput="handleMessageTypingInput()" placeholder="Написать сообщение..." autocomplete="off" class="flex-1 px-4 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none text-sm">
+
+                    <button type="button" onclick="openCircleRecorderModal()" class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 text-lg transition" title="Записать видеокружок">📹</button>
+                    <button type="button" onclick="startVoiceRecording()" class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 text-lg transition" title="Голосовое сообщение">🎤</button>
+
+                    <button type="submit" class="p-2.5 px-4 rounded-2xl bg-accent text-white font-bold text-sm shadow-md hover:opacity-95 transition">➤</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ЗАПИСЬ ВИДЕОКРУЖКА -->
+    <div id="circle-recorder-modal" class="hidden fixed inset-0 z-[80] bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-sm w-full text-center">
+            <h3 class="text-base font-extrabold mb-3" data-i18n="record_circle">Запись видеокружка</h3>
+            <div class="video-circle-wrap mx-auto mb-4 bg-slate-900">
+                <video id="circle-preview-video" autoplay muted playsinline></video>
+            </div>
+            <p id="circle-timer" class="text-sm font-mono font-extrabold text-rose-500 mb-4">00:00 / 00:30</p>
+            <div class="flex gap-2 justify-center">
+                <button type="button" onclick="closeCircleRecorderModal()" class="px-4 py-2.5 rounded-2xl bg-black/10 dark:bg-white/10 text-xs font-bold" data-i18n="cancel">Отмена</button>
+                <button type="button" onclick="finishAndSendCircle()" class="px-5 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-lg" data-i18n="send_circle_btn">Отправить кружок</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
+    <div id="user-profile-modal" class="hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="user-profile-card" class="surface-panel rounded-3xl max-w-md w-full overflow-hidden relative transition-all">
+            <div id="user-profile-decorations-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+            <div id="user-profile-banner" class="h-28 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 relative">
+                <button type="button" onclick="closeUserProfileModal()" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center text-xs font-bold hover:bg-black/60">✕</button>
+            </div>
+            <div class="px-6 pb-6 -mt-10 relative z-20">
+                <div class="flex items-end justify-between gap-3 mb-3">
+                    <div id="up-avatar" class="ring-4 ring-white dark:ring-slate-900 rounded-2xl"></div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="up-gift-btn" class="px-3.5 py-2 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold hover:bg-amber-500/25">🎁 Подарить</button>
+                        <button type="button" id="up-chat-btn" class="px-4 py-2 rounded-2xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="write_message">Написать</button>
+                    </div>
+                </div>
+                <h3 id="up-name" class="text-lg font-extrabold flex items-center gap-1.5">Имя</h3>
+                <p id="up-login" class="text-xs font-mono text-slate-400 mb-3">@username · в сети</p>
+                <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 mb-4">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase mb-0.5" data-i18n="bio_label">О себе</p>
+                    <p id="up-bio" class="text-xs leading-relaxed">Привет! Я в Пульсе ⚡</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold mb-2 flex items-center justify-between">
+                        <span data-i18n="gifts_collection">Коллекция подарков</span>
+                        <span id="up-gifts-count" class="text-slate-400">0</span>
+                    </p>
+                    <div id="up-gifts-grid" class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ, АККАУНТЫ, ОФОРМЛЕНИЕ И ПОДАРКИ -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between">
+                <h3 class="text-base font-extrabold">Настройки Пульса</h3>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+
+            <!-- Вкладки настроек -->
+            <div class="flex gap-1 p-2 border-b border-slate-200/60 dark:border-slate-700/50 overflow-x-auto">
+                <button type="button" onclick="switchSettingsTab('profile')" id="stab-profile" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold flex-shrink-0">Профиль</button>
+                <button type="button" onclick="switchSettingsTab('decor')" id="stab-decor" class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-shrink-0" data-i18n="tab_decor">Оформление</button>
+                <button type="button" onclick="switchSettingsTab('design')" id="stab-design" class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-shrink-0">Дизайн и язык</button>
+                <button type="button" onclick="switchSettingsTab('accounts')" id="stab-accounts" class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-shrink-0">Аккаунты</button>
+                <button type="button" onclick="switchSettingsTab('admin')" id="stab-admin" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold flex-shrink-0">👑 Управление</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- ВКЛАДКА 1: ПРОФИЛЬ И МОИ ПОДАРКИ -->
+                <div id="scontent-profile" class="space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div id="edit-avatar-preview" class="flex-shrink-0"></div>
+                        <div class="space-y-1.5">
+                            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer">
+                                <span>📷 Загрузить аватар</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event, 'edit')">
+                            </label>
+                            <button type="button" onclick="clearEditPhoto()" class="block text-[11px] text-rose-500 font-semibold hover:underline">Убрать фото (оставить эмодзи)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Ваше имя</label>
+                            <input type="text" id="edit-profile-name" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 text-sm font-medium outline-none ring-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">О себе (био)</label>
+                            <input type="text" id="edit-profile-bio" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 text-sm font-medium outline-none ring-accent">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Эмодзи и цвет фона аватара</label>
+                        <div id="edit-emoji-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
+                        <div id="edit-color-picker" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Баланс Пульсов и бонус -->
+                    <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="your_balance">Ваш баланс</p>
+                            <p class="text-lg font-extrabold text-amber-600 dark:text-amber-400"><span id="settings-pulses-count">250</span> ⚡ <span class="text-xs font-semibold" data-i18n="pulses_unit">Пульсов</span></p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="closeSettingsModal(); openSavedMessagesChat()" class="px-3 py-2 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-bold hover:bg-sky-500/25" data-i18n="saved_messages_title">🔖 Избранное</button>
+                            <button type="button" onclick="claimBonusPulses()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">+50 ⚡</button>
+                            <button type="button" onclick="closeSettingsModal(); openGiftShopModal(null)" class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="buy_gifts_btn">Магазин</button>
+                        </div>
+                    </div>
+
+                    <!-- Витрина моих подарков с кнопкой улучшения -->
+                    <div>
+                        <p class="text-xs font-bold mb-2" data-i18n="my_gifts_showcase">Мои подарки (нажмите «Апгрейд» для улучшения)</p>
+                        <div id="settings-my-gifts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
+
+                    <button type="button" onclick="saveProfileChanges()" class="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm shadow-md">Сохранить профиль</button>
+                </div>
+
+                <!-- ВКЛАДКА 2: ОФОРМЛЕНИЕ ПРОФИЛЯ (БАННЕРЫ, ЦВЕТ, ГИРЛЯНДЫ, ПОДАРОК В НИК) -->
+                <div id="scontent-decor" class="hidden space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold" data-i18n="pick_any_profile_color">Любой цвет карточки профиля</p>
+                            <p class="text-[11px] text-slate-400" data-i18n="pick_any_profile_color_desc">Виден всем, кто откроет ваш профиль</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="edit-card-color-input" onchange="state.editCardColor = this.value" class="w-9 h-9 rounded-xl cursor-pointer border-0 bg-transparent">
+                            <button type="button" onclick="state.editCardColor = ''; showToast('Цвет профиля сброшен', 'info')" class="px-2.5 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 text-[11px] font-bold" data-i18n="reset_btn">Сброс</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-xs font-bold" data-i18n="profile_banner_label">Баннер профиля</label>
+                            <label class="px-2.5 py-1 rounded-xl bg-accent-soft text-accent text-[11px] font-bold cursor-pointer" data-i18n="upload_banner_btn">
+                                🖼️ Свой баннер
+                                <input type="file" accept="image/*" class="hidden" onchange="handleBannerUpload(event)">
+                            </label>
+                        </div>
+                        <div id="banner-presets-grid" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5" data-i18n="profile_decorations_label">Украшения профиля (гирлянды, шарики, ёлки...)</label>
+                        <div id="decorations-picker-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5" data-i18n="nick_gift_label">Подарок-значок рядом с ником</label>
+                        <select id="edit-nick-gift-select" onchange="state.editNickGiftId = this.value" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 text-xs font-bold outline-none">
+                            <option value="">Без значка в нике</option>
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="saveProfileChanges()" class="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm shadow-md">Применить оформление</button>
+                </div>
+
+                <!-- ВКЛАДКА 3: ДИЗАЙН (MATERIAL YOU / LIQUID GLASS), ЦВЕТ И ЯЗЫК -->
+                <div id="scontent-design" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Стиль интерфейса</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" id="style-btn-material" onclick="setDesignStyle('material')" class="p-3.5 rounded-2xl border-2 text-left transition">
+                                <p class="text-xs font-extrabold">Material You</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Стиль Pixel Experience</p>
+                            </button>
+                            <button type="button" id="style-btn-glass" onclick="setDesignStyle('glass')" class="p-3.5 rounded-2xl border-2 text-left transition">
+                                <p class="text-xs font-extrabold">Liquid Glass</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Жидкое стекло iOS</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold">Любой акцентный цвет</p>
+                            <p class="text-[11px] text-slate-400">Перекрашивает кнопки, иконки и подсветку</p>
+                        </div>
+                        <input type="color" id="accent-color-picker" oninput="setAccentColor(this.value)" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                    </div>
+
+                    <div class="flex flex-wrap gap-2" id="accent-presets-bar"></div>
+
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                        <span class="text-xs font-bold" data-i18n="dark_mode_label">Тёмная / светлая тема</span>
+                        <button type="button" onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold">🌓 Переключить</button>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                        <span class="text-xs font-bold" data-i18n="language_label">Язык интерфейса</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="setLanguage('ru')" id="lang-btn-ru" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-accent text-white">Русский</button>
+                            <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-black/10 dark:bg-white/10">English</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ВКЛАДКА 4: МУЛЬТИАККАУНТ -->
+                <div id="scontent-accounts" class="hidden space-y-3">
+                    <div id="settings-accounts-list" class="space-y-2"></div>
+                    <button type="button" onclick="startAddAnotherAccount()" class="w-full py-3 rounded-2xl bg-accent-soft text-accent font-bold text-xs hover:opacity-85 transition">+ Добавить или войти в другой аккаунт</button>
+                    <button type="button" onclick="handleLogoutCurrent()" class="w-full py-3 rounded-2xl bg-rose-500/15 text-rose-500 font-bold text-xs hover:bg-rose-500/25 transition">Выйти из текущего аккаунта</button>
+                </div>
+
+                <!-- ВКЛАДКА 5: ПАНЕЛЬ УПРАВЛЕНИЯ (ДОСТУПНА ТОЛЬКО @son42) -->
+                <div id="scontent-admin" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Выберите пользователя</label>
+                        <select id="admin-target-user" onchange="syncAdminTargetState()" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 text-xs font-bold outline-none"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="admin-ban-btn" onclick="adminToggleBan()" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">Забанить / Разбанить</button>
+                        <button type="button" id="admin-verify-btn" onclick="adminToggleVerify()" class="py-2.5 rounded-xl bg-sky-500 text-white text-xs font-bold">Выдать / Снять галочку</button>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <label class="block text-xs font-bold">Управление Пульсами ⚡</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="admin-pulses-amount" value="1000" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none">
+                            <button type="button" onclick="adminModifyPulses('add')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">+ Добавить</button>
+                            <button type="button" onclick="adminModifyPulses('set')" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">Задать</button>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <label class="block text-xs font-bold">Выдать подарок</label>
+                        <div class="flex gap-2">
+                            <select id="admin-gift-select" class="flex-1 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none"></select>
+                            <select id="admin-gift-tier" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none">
+                                <option value="0">Обычный</option>
+                                <option value="1">Редкий</option>
+                                <option value="2">Эпический</option>
+                                <option value="3">Легендарный</option>
+                                <option value="4">Мифический ✨</option>
+                            </select>
+                            <button type="button" onclick="adminGrantGift()" class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold">Выдать</button>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <label class="block text-xs font-bold">Выдать украшение профиля</label>
+                        <div class="flex gap-2">
+                            <select id="admin-decor-select" class="flex-1 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none"></select>
+                            <button type="button" onclick="adminGrantDecoration()" class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold">Выдать</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: МАГАЗИН 30 ВЕКТОРНЫХ ПОДАРКОВ -->
+    <div id="gift-shop-modal" class="hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold" data-i18n="gift_shop_title">🎁 Магазин векторных подарков</h3>
+                    <p class="text-[11px] text-slate-400">Чем чаще покупают подарок, тем выше его рыночная цена!</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-extrabold" id="shop-balance-badge">250 ⚡</span>
+                    <button type="button" onclick="closeGiftShopModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+                </div>
+            </div>
+
+            <div class="p-4 border-b border-slate-200/60 dark:border-slate-700/50 space-y-2.5">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="flex items-center gap-2 flex-1">
+                        <span class="text-xs font-bold text-slate-400" data-i18n="gift_recipient_label">Кому:</span>
+                        <select id="gift-recipient-select" class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 text-xs font-bold outline-none"></select>
+                    </div>
+                    <input type="text" id="gift-caption-input" data-i18n-placeholder="gift_caption_placeholder" placeholder="Добавить пожелание..." class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 text-xs outline-none">
+                </div>
+                <div id="gift-categories-bar" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+            </div>
+
+            <div id="gift-shop-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: РУЛЕТКА УЛУЧШЕНИЯ ПОДАРКОВ В СТИЛЕ CS -->
+    <div id="upgrade-modal" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-lg w-full text-center">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold" data-i18n="upgrade_roulette_title">⚡ Улучшение подарка</h3>
+                <button type="button" onclick="closeUpgradeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <p id="upgrade-subtitle" class="text-xs text-slate-400 mb-4">Обычный → Редкий</p>
+
+            <!-- Окно рулетки -->
+            <div class="relative h-28 rounded-2xl bg-slate-900/90 border border-slate-700 overflow-hidden mb-4 flex items-center">
+                <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#fbbf24]"></div>
+                <div id="roulette-strip" class="flex items-center gap-2 px-4 will-change-transform"></div>
+            </div>
+
+            <!-- Выбор шанса -->
+            <div class="flex justify-center gap-2 mb-4">
+                <button type="button" onclick="selectUpgradeChance(35)" id="chance-btn-35" class="px-3.5 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold">35% шанс</button>
+                <button type="button" onclick="selectUpgradeChance(55)" id="chance-btn-55" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold">55% шанс</button>
+                <button type="button" onclick="selectUpgradeChance(80)" id="chance-btn-80" class="px-3.5 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold">80% шанс</button>
+            </div>
+
+            <button type="button" id="spin-upgrade-btn" onclick="spinGiftUpgradeRoulette()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-extrabold text-sm shadow-lg">Крутить улучшение (25 ⚡)</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: СОЗДАНИЕ ЗАКРЫТОЙ ГРУППЫ -->
+    <div id="create-group-modal" class="hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-md w-full space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold" data-i18n="new_private_group">Новая закрытая группа</h3>
+                <button type="button" onclick="closeCreateGroupModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="group_name_label">Название группы</label>
+                <input type="text" id="new-group-name" data-i18n-placeholder="group_name_placeholder" placeholder="Например: Команда проекта" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 text-sm outline-none ring-accent">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="add_members_by_username">Добавить участников по @username</label>
+                <input type="text" id="group-member-search" oninput="renderGroupMemberPicker()" placeholder="Поиск по @username..." class="w-full px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 text-xs outline-none mb-2">
+                <div id="group-member-picker-list" class="max-h-40 overflow-y-auto space-y-1.5"></div>
+            </div>
+            <button type="button" onclick="submitCreateGroup()" class="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm shadow-md" data-i18n="create_group_submit">Создать закрытый чат</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: УЧАСТНИКИ ГРУППЫ -->
+    <div id="group-info-modal" class="hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-md w-full space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold" data-i18n="group_info_title">Участники группы</h3>
+                <button type="button" onclick="closeGroupInfoModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <div id="group-add-member-section" class="space-y-2">
+                <label class="block text-xs font-bold text-slate-400" data-i18n="invite_by_username">Пригласить по @username</label>
+                <input type="text" id="group-invite-input" oninput="renderGroupInviteResults()" placeholder="Найти по @username..." class="w-full px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 text-xs outline-none">
+                <div id="group-invite-results" class="space-y-1"></div>
+            </div>
+            <div id="group-members-list" class="max-h-60 overflow-y-auto space-y-1.5"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: КОНСТРУКТОР СТИКЕРПАКОВ -->
+    <div id="sticker-creator-modal" class="hidden fixed inset-0 z-[85] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-md w-full space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold" data-i18n="sticker_creator_title">Новый стикерпак</h3>
+                <button type="button" onclick="closeStickerCreatorModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="pack_title_label">Название стикерпака</label>
+                <input type="text" id="new-pack-title" data-i18n-placeholder="pack_title_placeholder" placeholder="Например: Мои мемы" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 text-sm outline-none">
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold text-slate-400" data-i18n="pack_images_label">Картинки стикеров (до 12)</label>
+                    <label class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-bold cursor-pointer" data-i18n="add_images_btn">
+                        + Выбрать картинки
+                        <input type="file" accept="image/*" multiple class="hidden" onchange="handleStickerImagesUpload(event)">
+                    </label>
+                </div>
+                <div id="draft-stickers-preview" class="grid grid-cols-4 gap-2 min-h-[80px] p-2 rounded-2xl bg-black/5 dark:bg-white/5"></div>
+            </div>
+            <button type="button" onclick="saveNewStickerPack()" class="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm shadow-md" data-i18n="save_pack_btn">Сохранить стикерпак</button>
+        </div>
+    </div>
+
+    <!-- ПРОСМОТР ФОТО НА ВЕСЬ ЭКРАН -->
+    <div id="lightbox-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
+        <img id="lightbox-img" src="" alt="Preview" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl">
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, onSnapshot, arrayUnion, increment, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // Конфигурация Firebase проекта pulse-messanger-f77a5
+        const firebaseConfig = {
+            apiKey: "AIzaSyDFCGilaTDCxkiiCMGo7a9lAFhxLitSOkI",
+            authDomain: "pulse-messanger-f77a5.firebaseapp.com",
+            projectId: "pulse-messanger-f77a5",
+            storageBucket: "pulse-messanger-f77a5.firebasestorage.app",
+            messagingSenderId: "225670228203",
+            appId: "1:225670228203:web:bfb60c44f4dc5ca6ddb6ae",
+            measurementId: "G-SNB5R9QY2S"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Попытка анонимной авторизации (если включена в Firebase Auth), иначе работаем напрямую с Firestore
+        signInAnonymously(auth).catch(() => {});
+
+        // Ключи localStorage (с сохранением старых аккаунтов и настроек)
+        const LS_KEYS = {
+            SAVED_ACCOUNTS: 'pulse_accounts_v3',
+            ACTIVE_UID: 'pulse_active_uid_v3',
+            PREFS: 'pulse_prefs_v3',
+            STICKER_PACKS: 'pulse_sticker_packs_v3'
+        };
+
+        (function migrateLegacyStorage() {
+            try {
+                const map = [
+                    ['pulse_accounts_v3', 'pulse_saved_accounts_v2'],
+                    ['pulse_active_uid_v3', 'pulse_active_uid_v2'],
+                    ['pulse_prefs_v3', 'pulse_prefs_v2'],
+                    ['pulse_sticker_packs_v3', 'pulse_sticker_packs_v2']
+                ];
+                map.forEach(([cur, old]) => {
+                    if (!localStorage.getItem(cur) && localStorage.getItem(old)) {
+                        localStorage.setItem(cur, localStorage.getItem(old));
+                    }
+                });
+            } catch (e) {}
+        })();
+
+        // Локализация RU / EN
+        const I18N = {
+            ru: {
+                search_username_placeholder: 'Найти людей по @username...',
+                dark_mode_label: 'Тёмная / светлая тема',
+                language_label: 'Язык интерфейса',
+                cancel: 'Отмена',
+                recording_in_progress: 'Запись голоса...',
+                send_voice: 'Отправить',
+                online: 'в сети',
+                was_online: 'был(а)',
+                no_chats_yet: 'Пока нет диалогов. Введите @username в поиске выше или откройте Избранное!',
+                you_prefix: 'Вы: ',
+                voice_msg_label: '🎤 Голосовое сообщение',
+                photo_msg_label: '📷 Фотография',
+                video_msg_label: '🎬 Видеозапись',
+                circle_msg_label: '📹 Видеокружок',
+                sticker_msg_label: '🎨 Стикер',
+                gift_msg_label: '🎁 Подарок',
+                typing_single: 'печатает...',
+                typing_multi: 'печатают...',
+                gift_btn_short: 'Подарок',
+                tab_emojis: '😊 Эмодзи',
+                tab_stickers: '🎨 Стикеры',
+                new_pack_btn: '+ Создать пак',
+                your_balance: 'Ваш баланс',
+                pulses_unit: 'Пульсов',
+                my_gifts_showcase: 'Мои подарки (нажмите «Апгрейд» для улучшения)',
+                bio_label: 'О себе',
+                write_message: 'Написать',
+                gifts_collection: 'Коллекция подарков',
+                new_private_group: 'Новая закрытая группа',
+                group_name_label: 'Название группы',
+                group_name_placeholder: 'Например: Команда проекта',
+                add_members_by_username: 'Добавить участников по @username',
+                create_group_submit: 'Создать закрытый чат',
+                group_info_title: 'Участники группы',
+                invite_by_username: 'Пригласить по @username',
+                sticker_creator_title: 'Новый стикерпак',
+                pack_title_label: 'Название стикерпака',
+                pack_title_placeholder: 'Например: Мои мемы',
+                pack_images_label: 'Картинки стикеров (до 12)',
+                add_images_btn: '+ Выбрать картинки',
+                save_pack_btn: 'Сохранить стикерпак',
+                gift_shop_title: '🎁 Магазин векторных подарков',
+                gift_recipient_label: 'Кому:',
+                gift_caption_placeholder: 'Добавить пожелание...',
+                search_global_header: 'Найденные пользователи по @username',
+                open_chat_action: 'Чат',
+                profile_action: 'Профиль',
+                private_group_sub: 'Закрытая группа',
+                members_word: 'участников',
+                no_gifts_yet: 'Пока нет подарков',
+                tab_decor: 'Оформление',
+                buy_gifts_btn: 'Магазин',
+                reset_btn: 'Сброс',
+                pick_any_profile_color: 'Любой цвет карточки профиля',
+                pick_any_profile_color_desc: 'Виден всем, кто откроет ваш профиль',
+                profile_banner_label: 'Баннер профиля',
+                upload_banner_btn: '🖼️ Свой баннер',
+                profile_decorations_label: 'Украшения профиля',
+                nick_gift_label: 'Подарок-значок рядом с ником',
+                record_circle: 'Запись видеокружка',
+                send_circle_btn: 'Отправить кружок',
+                upgrade_roulette_title: '⚡ Улучшение подарка',
+                banned_title: 'Аккаунт заблокирован',
+                banned_desc: 'Доступ к отправке сообщений и функциям мессенджера Пульс для этого аккаунта ограничен.',
+                cloud_status: 'Облако',
+                saved_messages_title: 'Избранное',
+                saved_messages_sub: 'Облачное хранилище заметок и медиа',
+                saved_messages_empty_title: 'Ваше личное облако «Избранное»',
+                saved_messages_empty_desc: 'Отправляйте сюда заметки, ссылки, фото, видео, голосовые и кружки — они мгновенно появятся на всех ваших устройствах!'
+            },
+            en: {
+                search_username_placeholder: 'Search people by @username...',
+                dark_mode_label: 'Dark / Light theme',
+                language_label: 'Language',
+                cancel: 'Cancel',
+                recording_in_progress: 'Recording voice...',
+                send_voice: 'Send',
+                online: 'online',
+                was_online: 'last seen',
+                no_chats_yet: 'No chats yet. Search @username above or open Saved Messages!',
+                you_prefix: 'You: ',
+                voice_msg_label: '🎤 Voice message',
+                photo_msg_label: '📷 Photo',
+                video_msg_label: '🎬 Video',
+                circle_msg_label: '📹 Video circle',
+                sticker_msg_label: '🎨 Sticker',
+                gift_msg_label: '🎁 Gift',
+                typing_single: 'is typing...',
+                typing_multi: 'are typing...',
+                gift_btn_short: 'Gift',
+                tab_emojis: '😊 Emojis',
+                tab_stickers: '🎨 Stickers',
+                new_pack_btn: '+ New Pack',
+                your_balance: 'Your Balance',
+                pulses_unit: 'Pulses',
+                my_gifts_showcase: 'My Gifts (tap Upgrade to enhance)',
+                bio_label: 'Bio',
+                write_message: 'Message',
+                gifts_collection: 'Gifts Collection',
+                new_private_group: 'New Private Group',
+                group_name_label: 'Group Name',
+                group_name_placeholder: 'e.g. Project Team',
+                add_members_by_username: 'Add members by @username',
+                create_group_submit: 'Create Private Chat',
+                group_info_title: 'Group Members',
+                invite_by_username: 'Invite by @username',
+                sticker_creator_title: 'New Sticker Pack',
+                pack_title_label: 'Sticker Pack Name',
+                pack_title_placeholder: 'e.g. My Memes',
+                pack_images_label: 'Sticker Images (up to 12)',
+                add_images_btn: '+ Choose Images',
+                save_pack_btn: 'Save Sticker Pack',
+                gift_shop_title: '🎁 Vector Gift Shop',
+                gift_recipient_label: 'To:',
+                gift_caption_placeholder: 'Add a wish...',
+                search_global_header: 'Found users by @username',
+                open_chat_action: 'Chat',
+                profile_action: 'Profile',
+                private_group_sub: 'Private group',
+                members_word: 'members',
+                no_gifts_yet: 'No gifts yet',
+                tab_decor: 'Appearance',
+                buy_gifts_btn: 'Shop',
+                reset_btn: 'Reset',
+                pick_any_profile_color: 'Custom Profile Color',
+                pick_any_profile_color_desc: 'Visible to everyone viewing your profile',
+                profile_banner_label: 'Profile Banner',
+                upload_banner_btn: '🖼️ Custom Banner',
+                profile_decorations_label: 'Profile Decorations',
+                nick_gift_label: 'Gift Badge in Nickname',
+                record_circle: 'Record Video Circle',
+                send_circle_btn: 'Send Circle',
+                upgrade_roulette_title: '⚡ Gift Upgrade',
+                banned_title: 'Account Suspended',
+                banned_desc: 'Access to messaging and Pulse features has been restricted.',
+                cloud_status: 'Cloud',
+                saved_messages_title: 'Saved Messages',
+                saved_messages_sub: 'Cloud storage for notes & media',
+                saved_messages_empty_title: 'Your Personal Saved Messages',
+                saved_messages_empty_desc: 'Send notes, links, photos, videos, voice & circles here — they sync across all your devices!'
+            }
+        };
+
+        // Каталог из 30 векторных подарков
+        const GIFT_CATALOG = [
+            { id: 'nokia3310', name: 'Nokia 3310', cat: 'phones', basePrice: 15, c1: '#1e3a8a', c2: '#60a5fa', icon: '📱' },
+            { id: 'pixel9a', name: 'Pixel 9a', cat: 'phones', basePrice: 35, c1: '#059669', c2: '#34d399', icon: '📲' },
+            { id: 'galaxys25', name: 'Galaxy S25 Ultra', cat: 'phones', basePrice: 55, c1: '#334155', c2: '#94a3b8', icon: '📱' },
+            { id: 'nothing3', name: 'Nothing Phone (3)', cat: 'phones', basePrice: 70, c1: '#18181b', c2: '#f43f5e', icon: '💡' },
+            { id: 'iphone17pro', name: 'iPhone 17 Pro Max', cat: 'phones', basePrice: 85, c1: '#78350f', c2: '#fbbf24', icon: '🍏' },
+            { id: 'iphoneair', name: 'iPhone Air Glass', cat: 'phones', basePrice: 100, c1: '#0284c7', c2: '#bae6fd', icon: '💎' },
+
+            { id: 'airpodsmax', name: 'AirPods Max', cat: 'gadgets', basePrice: 120, c1: '#4f46e5', c2: '#a5b4fc', icon: '🎧' },
+            { id: 'watchultra', name: 'Watch Ultra 3', cat: 'gadgets', basePrice: 145, c1: '#ea580c', c2: '#fdba74', icon: '⌚' },
+            { id: 'steamdeck', name: 'Steam Deck OLED', cat: 'gadgets', basePrice: 180, c1: '#1e293b', c2: '#38bdf8', icon: '🎮' },
+            { id: 'visionpro', name: 'Vision Pro VR', cat: 'gadgets', basePrice: 240, c1: '#312e81', c2: '#c084fc', icon: '🥽' },
+            { id: 'macbookpro', name: 'MacBook Pro M4', cat: 'gadgets', basePrice: 300, c1: '#0f172a', c2: '#64748b', icon: '💻' },
+
+            { id: 'pepe_plush', name: 'Плюшевый Пепе', cat: 'collect', basePrice: 90, c1: '#16a34a', c2: '#86efac', icon: '🐸' },
+            { id: 'durov_cap', name: 'Кепка Дурова', cat: 'collect', basePrice: 160, c1: '#09090b', c2: '#a1a1aa', icon: '🧢' },
+            { id: 'cyber_cat', name: 'Кибер-Кот', cat: 'collect', basePrice: 210, c1: '#9333ea', c2: '#f472b6', icon: '🐱' },
+            { id: 'crystal_heart', name: 'Хрустальное Сердце', cat: 'collect', basePrice: 260, c1: '#e11d48', c2: '#fda4af', icon: '💖' },
+            { id: 'golden_star', name: 'Звезда Пульса', cat: 'collect', basePrice: 320, c1: '#d97706', c2: '#fde047', icon: '⭐' },
+
+            { id: 'rolex_daytona', name: 'Rolex Daytona', cat: 'luxury', basePrice: 450, c1: '#b45309', c2: '#fcd34d', icon: '🕰️' },
+            { id: 'diamond_ring', name: 'Кольцо с Бриллиантом', cat: 'luxury', basePrice: 600, c1: '#0369a1', c2: '#7dd3fc', icon: '💍' },
+            { id: 'gold_crown', name: 'Корона Императора', cat: 'luxury', basePrice: 800, c1: '#ca8a04', c2: '#fef08a', icon: '👑' },
+            { id: 'emerald_cube', name: 'Куб Изумруда', cat: 'luxury', basePrice: 950, c1: '#047857', c2: '#6ee7b7', icon: '❇️' },
+            { id: 'ruby_dragon', name: 'Рубиновый Дракон', cat: 'luxury', basePrice: 1200, c1: '#be123c', c2: '#fb7185', icon: '🐉' },
+
+            { id: 'porsche911', name: 'Porsche 911 GT3', cat: 'auto', basePrice: 1500, c1: '#dc2626', c2: '#fca5a5', icon: '🏎️' },
+            { id: 'lambo_rev', name: 'Lamborghini Revuelto', cat: 'auto', basePrice: 2000, c1: '#eab308', c2: '#fef08a', icon: '⚡' },
+            { id: 'bugatti_tour', name: 'Bugatti Tourbillon', cat: 'auto', basePrice: 2600, c1: '#1d4ed8', c2: '#93c5fd', icon: '🚘' },
+            { id: 'super_yacht', name: 'Мега-Яхта', cat: 'auto', basePrice: 3200, c1: '#0f766e', c2: '#5eead4', icon: '🛥️' },
+            { id: 'private_jet', name: 'Бизнес-Джет G700', cat: 'auto', basePrice: 3800, c1: '#4338ca', c2: '#c7d2fe', icon: '🛩️' },
+
+            { id: 'mars_base', name: 'Колония на Марсе', cat: 'space', basePrice: 4100, c1: '#c2410c', c2: '#fdba74', icon: '🪐' },
+            { id: 'starship', name: 'Ракета Starship', cat: 'space', basePrice: 4400, c1: '#334155', c2: '#e2e8f0', icon: '🚀' },
+            { id: 'black_hole', name: 'Чёрная Дыра', cat: 'space', basePrice: 4700, c1: '#4c1d95', c2: '#f0abfc', icon: '🌌' },
+            { id: 'infinity_core', name: 'Ядро Вселенной', cat: 'space', basePrice: 5000, c1: '#be185d', c2: '#fde047', icon: '💠' }
+        ];
+
+        const UPGRADE_TIERS = [
+            { nameRu: 'Обычный', nameEn: 'Common', cls: 'tier-0' },
+            { nameRu: 'Редкий', nameEn: 'Rare', cls: 'tier-1' },
+            { nameRu: 'Эпический', nameEn: 'Epic', cls: 'tier-2' },
+            { nameRu: 'Легендарный', nameEn: 'Legendary', cls: 'tier-3' },
+            { nameRu: 'Мифический ✨', nameEn: 'Mythic ✨', cls: 'tier-4' }
+        ];
+
+        const PROFILE_DECORATIONS = [
+            { id: 'garland', name: '🎄 Гирлянда', icon: '💡' },
+            { id: 'balloons', name: '🎈 Воздушные шарики', icon: '🎈' },
+            { id: 'trees', name: '🌲 Новогодние ёлки', icon: '🎄' },
+            { id: 'snow', name: '❄️ Снегопад', icon: '❄️' },
+            { id: 'stars', name: '✨ Звёздное сияние', icon: '✨' },
+            { id: 'neon', name: '🔮 Неоновая рамка', icon: '🔮' }
+        ];
+
+        const BANNER_PRESETS = [
+            { id: '', label: 'Стандарт', css: 'linear-gradient(135deg, #6366f1, #ec4899)' },
+            { id: 'linear-gradient(135deg, #0ea5e9, #10b981)', label: 'Океан', css: 'linear-gradient(135deg, #0ea5e9, #10b981)' },
+            { id: 'linear-gradient(135deg, #f59e0b, #ef4444)', label: 'Закат', css: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
+            { id: 'linear-gradient(135deg, #1e1b4b, #7c3aed)', label: 'Космос', css: 'linear-gradient(135deg, #1e1b4b, #7c3aed)' },
+            { id: 'linear-gradient(135deg, #064e3b, #059669)', label: 'Изумруд', css: 'linear-gradient(135deg, #064e3b, #059669)' },
+            { id: 'linear-gradient(135deg, #18181b, #52525b)', label: 'Графит', css: 'linear-gradient(135deg, #18181b, #52525b)' }
+        ];
+
+        const EMOJI_CATEGORIES = {
+            smileys: ['😀','😁','😂','🤣','😃','😄','😅','😆','😉','😊','😋','😎','😍','😘','🥰','😗','😙','😚','🙂','🤗','🤩','🤔','🫡','🤨','😐','😑','😶','🙄','😏','😣','😥','😮','🤐','😯','😪','😫','🥱','😴','😌','😛','😜','😝','🤤','😒','😓','😔','😕','🙃','🫠','🤑','😲','☹️','🙁','😖','😞','😟','😤','😢','😭','😦','😧','😨','😩','🤯','😬','😰','😱','🥵','🥶','😳','🤪','😵','🥴','😠','😡','🤬','😷','🤒','🤕','🤢','🤮','🤧','😇','🥳','🥸','🥺','🥹','🤠','🤡','🤥','🤫','🤭','🫢','🫣','🧐','🤓','😈','👿','👹','👺','💀','☠️','👻','👽','👾','🤖'],
+            gestures: ['👋','🤚','🖐️','✋','🖖','🫱','🫲','🫳','🫴','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','🫵','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🧠','🫀','👀','👁️','👅','👄','💋'],
+            animals: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🐛','🦋','🐌','🐞','🐜','🪰','🪲','🪳','🦟','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🐈','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','🦔'],
+            food: ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🫑','🌽','🥕','🫒','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🦴','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','🫔','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🦪','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','☕','🍵','🧃','🥤','🧋','🍶','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🧉','🍾','🧊'],
+            objects: ['⚡','🔥','✨','🌟','💫','💥','💢','💦','💨','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','🌪️','🌫️','🌊','💧','🎁','🎈','🎉','🎊','🎋','🎍','🎎','🎏','🎐','🎑','🧧','🎀','🎗️','🎟️','🎫','🏆','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🪁','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊','🤽','🚣','🧗','🚵','🚴','🎮','🕹️','🎲','🧩','🧸','🪩','🪄','🎨','🎬','🎤','🎧','🎼','🎹','🥁','🎷','🎺','🎸','🪕','🎻','📱','📲','💻','⌨️','🖥️','🖨️','🖱️','🖲️','💽','💾','💿','📀','📷','📸','📹','🎥','📽️','🎞️','📞','☎️','📟','📠','📺','📻','🧭','⏱️','⏲️','⏰','🕰️','⌛','⏳','📡','🔋','🔌','💡','🔦','🕯️','🧯','🛢️','💸','💵','💴','💶','💷','🪙','💰','💳','💎']
+        };
+
+        const AVATAR_EMOJIS = ['🦊','🐺','🐱','🦁','🐯','🐼','🐨','🐸','🦄','🐙','🚀','⚡','🔥','💎','👑','🎮','🎧','👾','🤖','🌟'];
+        const AVATAR_COLORS = ['bg-indigo-500','bg-emerald-500','bg-rose-500','bg-amber-500','bg-sky-500','bg-purple-600','bg-pink-500','bg-slate-700'];
+        const ACCENT_PRESETS = ['#6366f1','#0ea5e9','#10b981','#f59e0b','#f43f5e','#8b5cf6','#ec4899','#14b8a6'];
+
+        // Глобальное состояние приложения
+        const state = {
+            currentUser: null,
+            allUsers: [],
+            userChats: [],
+            activeChatMessages: [],
+            activeChatMeta: null,
+            giftMarketStats: {},
+            activeChatId: null,
+            activeChatType: null, // 'saved' | 'dm' | 'group'
+            activeChatPartner: null,
+            activeGroupObj: null,
+
+            lang: 'ru',
+            designStyle: 'material',
+            accentColor: '#6366f1',
+            darkMode: false,
+
+            regEmoji: '🦊',
+            regColor: 'bg-indigo-500',
+            regPhotoBase64: null,
+
+            editEmoji: '🦊',
+            editColor: 'bg-indigo-500',
+            editPhotoBase64: null,
+            editCardColor: '',
+            editBanner: '',
+            editDecorations: [],
+            editNickGiftId: '',
+
+            activeEmojiCategory: 'smileys',
+            stickerPacks: [],
+            activeStickerPackId: null,
+            draftStickers: [],
+
+            selectedGroupMemberIds: [],
+            activeGiftCategory: 'all',
+            upgradeTargetGiftIndex: -1,
+            upgradeChance: 55,
+            isSpinning: false,
+
+            voiceRecorder: null,
+            voiceChunks: [],
+            voiceTimerInt: null,
+            voiceSeconds: 0,
+
+            circleStream: null,
+            circleRecorder: null,
+            circleChunks: [],
+            circleTimerInt: null,
+            circleSeconds: 0,
+
+            unsubscribes: [],
+            activeChatUnsub: null,
+            activeChatMetaUnsub: null,
+            heartbeatInt: null,
+            typingTimeout: null
+        };
+
+        // =========================================================
+        // УТИЛИТЫ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // =========================================================
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ru[key] || key;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function isUserAdmin(user) {
+            return user && String(user.login || '').toLowerCase() === 'son42';
+        }
+
+        function isUserOnline(lastSeen) {
+            return lastSeen && (Date.now() - lastSeen) < 65000;
+        }
+
+        function formatLastSeen(ts) {
+            if (!ts) return 'давно';
+            const d = new Date(ts);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
+            el.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl pointer-events-auto transition-all`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        function playTone(freq = 540, dur = 0.08, type = 'sine', vol = 0.06) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(vol, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        async function simpleHash(str) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function compressImageFile(file, maxSize = 240, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width, h = img.height;
+                        if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+                        else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderGiftVectorSVG(giftObj, sizeClass = 'w-12 h-12') {
+            return `
+                <svg class="${sizeClass} mx-auto drop-shadow" viewBox="0 0 64 64" fill="none">
+                    <defs>
+                        <linearGradient id="grad_${giftObj.id}" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="${giftObj.c1}"/>
+                            <stop offset="100%" stop-color="${giftObj.c2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="6" y="6" width="52" height="52" rx="16" fill="url(#grad_${giftObj.id})"/>
+                    <rect x="8" y="8" width="48" height="48" rx="14" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                    <text x="32" y="40" text-anchor="middle" font-size="26">${giftObj.icon}</text>
+                </svg>
+            `;
+        }
+
+        function renderAvatarInnerHTML(entity, sizeClass = 'w-11 h-11 rounded-2xl text-xl') {
+            if (!entity) return '';
+            if (entity.photoBase64) {
+                return `<img src="${entity.photoBase64}" alt="Avatar" class="${sizeClass} object-cover flex-shrink-0 shadow-sm">`;
+            }
+            const bg = entity.color || 'bg-indigo-500';
+            const em = entity.emoji || '🦊';
+            return `<div class="${sizeClass} ${bg} text-white flex items-center justify-center font-bold flex-shrink-0 shadow-sm">${em}</div>`;
+        }
+
+        function renderUserInlineBadgesHTML(user) {
+            if (!user) return '';
+            let out = '';
+            if (user.verified || isUserAdmin(user)) {
+                out += `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-black flex-shrink-0" title="Подтверждённый аккаунт">✓</span>`;
+            }
+            if (user.nickGiftId) {
+                const g = GIFT_CATALOG.find(item => item.id === user.nickGiftId);
+                if (g) out += `<span class="text-sm flex-shrink-0" title="${escapeHTML(g.name)}">${g.icon}</span>`;
+            }
+            return out;
+        }
+
+        // =========================================================
+        // НАСТРОЙКИ ВНЕШНЕГО ВИДА, ЯЗЫКА И ХРАНИЛИЩА АККАУНТОВ
+        // =========================================================
+        function applyAllPreferencesUI() {
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            document.body.classList.remove('style-material', 'style-glass');
+            document.body.classList.add(state.designStyle === 'glass' ? 'style-glass' : 'style-material');
+
+            document.documentElement.style.setProperty('--accent', state.accentColor);
+            const hex = state.accentColor.replace('#', '');
+            if (hex.length === 6) {
+                const r = parseInt(hex.slice(0, 2), 16);
+                const g = parseInt(hex.slice(2, 4), 16);
+                const b = parseInt(hex.slice(4, 6), 16);
+                document.documentElement.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (k) el.textContent = t(k);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const k = el.getAttribute('data-i18n-placeholder');
+                if (k) el.placeholder = t(k);
+            });
+
+            const mBtn = document.getElementById('style-btn-material');
+            const gBtn = document.getElementById('style-btn-glass');
+            if (mBtn && gBtn) {
+                mBtn.className = `p-3.5 rounded-2xl border-2 text-left transition ${state.designStyle === 'material' ? 'border-accent bg-accent-soft' : 'border-transparent bg-black/5 dark:bg-white/5'}`;
+                gBtn.className = `p-3.5 rounded-2xl border-2 text-left transition ${state.designStyle === 'glass' ? 'border-accent bg-accent-soft' : 'border-transparent bg-black/5 dark:bg-white/5'}`;
+            }
+
+            const lRu = document.getElementById('lang-btn-ru');
+            const lEn = document.getElementById('lang-btn-en');
+            if (lRu && lEn) {
+                lRu.className = `px-3 py-1.5 rounded-xl text-xs font-bold ${state.lang === 'ru' ? 'bg-accent text-white' : 'bg-black/10 dark:bg-white/10'}`;
+                lEn.className = `px-3 py-1.5 rounded-xl text-xs font-bold ${state.lang === 'en' ? 'bg-accent text-white' : 'bg-black/10 dark:bg-white/10'}`;
+            }
+
+            const colorPicker = document.getElementById('accent-color-picker');
+            if (colorPicker) colorPicker.value = state.accentColor;
+        }
+
+        function loadPreferences() {
+            try {
+                const raw = localStorage.getItem(LS_KEYS.PREFS);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    state.lang = p.lang || 'ru';
+                    state.designStyle = p.designStyle || 'material';
+                    state.accentColor = p.accentColor || '#6366f1';
+                    state.darkMode = Boolean(p.darkMode);
+                }
+            } catch (e) {}
+            applyAllPreferencesUI();
+        }
+
+        function savePreferences() {
+            try {
+                localStorage.setItem(LS_KEYS.PREFS, JSON.stringify({
+                    lang: state.lang,
+                    designStyle: state.designStyle,
+                    accentColor: state.accentColor,
+                    darkMode: state.darkMode
+                }));
+            } catch (e) {}
+        }
+
+        window.toggleTheme = function() {
+            state.darkMode = !state.darkMode;
+            savePreferences();
+            applyAllPreferencesUI();
+        };
+
+        window.setDesignStyle = function(style) {
+            state.designStyle = style;
+            savePreferences();
+            applyAllPreferencesUI();
+        };
+
+        window.setAccentColor = function(hex) {
+            state.accentColor = hex;
+            savePreferences();
+            applyAllPreferencesUI();
+        };
+
+        window.setLanguage = function(lang) {
+            state.lang = lang;
+            savePreferences();
+            applyAllPreferencesUI();
+            renderChatList();
+            updateActiveChatHeader();
+        };
+
+        function getSavedAccountsMap() {
+            try {
+                return JSON.parse(localStorage.getItem(LS_KEYS.SAVED_ACCOUNTS) || '{}');
+            } catch (e) { return {}; }
+        }
+
+        function saveAccountToStorage(userObj) {
+            try {
+                const map = getSavedAccountsMap();
+                map[userObj.id] = {
+                    id: userObj.id,
+                    name: userObj.name,
+                    login: userObj.login,
+                    emoji: userObj.emoji,
+                    color: userObj.color,
+                    photoBase64: userObj.photoBase64 || null
+                };
+                localStorage.setItem(LS_KEYS.SAVED_ACCOUNTS, JSON.stringify(map));
+                localStorage.setItem(LS_KEYS.ACTIVE_UID, userObj.id);
+            } catch (e) {}
+        }
+
+        function removeAccountFromStorage(uid) {
+            try {
+                const map = getSavedAccountsMap();
+                delete map[uid];
+                localStorage.setItem(LS_KEYS.SAVED_ACCOUNTS, JSON.stringify(map));
+                if (localStorage.getItem(LS_KEYS.ACTIVE_UID) === uid) {
+                    localStorage.removeItem(LS_KEYS.ACTIVE_UID);
+                }
+            } catch (e) {}
+        }
+
+        function loadStickerPacksFromStorage() {
+            try {
+                state.stickerPacks = JSON.parse(localStorage.getItem(LS_KEYS.STICKER_PACKS) || '[]');
+                if (state.stickerPacks.length > 0) state.activeStickerPackId = state.stickerPacks[0].id;
+            } catch (e) { state.stickerPacks = []; }
+        }
+
+        function saveStickerPacksToStorage() {
+            try {
+                localStorage.setItem(LS_KEYS.STICKER_PACKS, JSON.stringify(state.stickerPacks));
+            } catch (e) {}
+        }
+
+        // =========================================================
+        // АВТОРИЗАЦИЯ, РЕГИСТРАЦИЯ И ПЕРЕКЛЮЧЕНИЕ АККАУНТОВ
+        // =========================================================
+        function initAuthPickers() {
+            const emBox = document.getElementById('reg-emoji-picker');
+            const colBox = document.getElementById('reg-color-picker');
+            emBox.innerHTML = AVATAR_EMOJIS.map(em => `
+                <button type="button" onclick="selectRegEmoji('${em}')" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-accent-soft text-base flex items-center justify-center">${em}</button>
+            `).join('');
+            colBox.innerHTML = AVATAR_COLORS.map(c => `
+                <button type="button" onclick="selectRegColor('${c}')" class="w-6 h-6 rounded-full ${c} border-2 border-white dark:border-slate-800 shadow-sm"></button>
+            `).join('');
+
+            const accPresets = document.getElementById('accent-presets-bar');
+            accPresets.innerHTML = ACCENT_PRESETS.map(hex => `
+                <button type="button" onclick="setAccentColor('${hex}')" style="background:${hex}" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-sm"></button>
+            `).join('');
+        }
+
+        window.selectRegEmoji = function(em) {
+            state.regEmoji = em;
+            state.regPhotoBase64 = null;
+            updateRegAvatarPreview();
+        };
+
+        window.selectRegColor = function(col) {
+            state.regColor = col;
+            state.regPhotoBase64 = null;
+            updateRegAvatarPreview();
+        };
+
+        function updateRegAvatarPreview() {
+            const prev = document.getElementById('reg-avatar-preview');
+            prev.className = `w-16 h-16 rounded-2xl ${state.regColor} text-white flex items-center justify-center text-3xl font-bold overflow-hidden flex-shrink-0 shadow-md`;
+            prev.innerHTML = state.regPhotoBase64
+                ? `<img src="${state.regPhotoBase64}" class="w-full h-full object-cover">`
+                : state.regEmoji;
+        }
+
+        window.handleAvatarUpload = async function(event, mode) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 180, 0.82);
+                if (mode === 'reg') {
+                    state.regPhotoBase64 = compressed;
+                    updateRegAvatarPreview();
+                } else {
+                    state.editPhotoBase64 = compressed;
+                    document.getElementById('edit-avatar-preview').innerHTML = renderAvatarInnerHTML({
+                        photoBase64: compressed,
+                        emoji: state.editEmoji,
+                        color: state.editColor
+                    }, 'w-16 h-16 rounded-2xl text-3xl');
+                }
+            } catch (e) {
+                showToast('Не удалось обработать фото', 'error');
+            }
+        };
+
+        window.switchAuthTab = function(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-form').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login-btn').className = `py-2.5 rounded-xl text-xs font-bold transition ${isLogin ? 'bg-accent text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`;
+            document.getElementById('tab-register-btn').className = `py-2.5 rounded-xl text-xs font-bold transition ${!isLogin ? 'bg-accent text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`;
+        };
+
+        function renderSavedAccountsOnAuthScreen() {
+            const accounts = Object.values(getSavedAccountsMap());
+            const box = document.getElementById('saved-accounts-auth-box');
+            const list = document.getElementById('saved-accounts-auth-list');
+            if (accounts.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            list.innerHTML = accounts.map(acc => `
+                <div onclick="quickLoginSavedAccount('${acc.id}')" class="p-2.5 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-accent-soft flex items-center justify-between cursor-pointer transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderAvatarInnerHTML(acc, 'w-10 h-10 rounded-xl text-lg')}
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${escapeHTML(acc.name)}</p>
+                            <p class="text-[11px] font-mono text-slate-400">@${escapeHTML(acc.login)}</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-xl bg-accent text-white text-[11px] font-bold">Войти</span>
+                </div>
+            `).join('');
+        }
+
+        window.quickLoginSavedAccount = async function(uid) {
+            try {
+                const snap = await getDoc(doc(db, 'users', uid));
+                if (!snap.exists()) {
+                    removeAccountFromStorage(uid);
+                    renderSavedAccountsOnAuthScreen();
+                    showToast('Аккаунт не найден в облаке', 'error');
+                    return;
+                }
+                enterMessengerWithUser({ id: snap.id, ...snap.data() });
+            } catch (err) {
+                showToast('Ошибка входа в аккаунт', 'error');
+            }
+        };
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const login = document.getElementById('login-username').value.trim().toLowerCase().replace(/^@+/, '');
+            const pass = document.getElementById('login-password').value;
+            if (!login || !pass) return;
+
+            const btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            try {
+                const passHash = await simpleHash(pass);
+                const found = state.allUsers.find(u => u.login.toLowerCase() === login);
+                if (!found) {
+                    showToast('Пользователь с таким @username не найден', 'error');
+                    btn.disabled = false;
+                    return;
+                }
+                if (found.passHash !== passHash) {
+                    showToast('Неверный пароль', 'error');
+                    btn.disabled = false;
+                    return;
+                }
+                enterMessengerWithUser(found);
+            } catch (err) {
+                showToast('Ошибка авторизации', 'error');
+            }
+            btn.disabled = false;
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const login = document.getElementById('reg-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+            const pass = document.getElementById('reg-password').value;
+
+            if (!name || login.length < 3) {
+                showToast('Юзернейм должен быть от 3 латинских символов', 'error');
+                return;
+            }
+            if (state.allUsers.some(u => u.login.toLowerCase() === login)) {
+                showToast('Этот @username уже занят!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('reg-submit-btn');
+            btn.disabled = true;
+            try {
+                const passHash = await simpleHash(pass);
+                const newId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                const isSon42 = login === 'son42';
+                const newUser = {
+                    id: newId,
+                    name,
+                    login,
+                    passHash,
+                    emoji: state.regEmoji,
+                    color: state.regColor,
+                    photoBase64: state.regPhotoBase64 || null,
+                    bio: 'Привет! Я в Пульсе ⚡',
+                    pulses: 250,
+                    gifts: [],
+                    verified: isSon42,
+                    banned: false,
+                    cardColor: '',
+                    banner: '',
+                    decorations: [],
+                    nickGiftId: '',
+                    createdAt: Date.now(),
+                    lastSeen: Date.now()
+                };
+                await setDoc(doc(db, 'users', newId), newUser);
+
+                await setDoc(doc(db, 'chats', `saved_${newId}`), {
+                    id: `saved_${newId}`,
+                    type: 'saved',
+                    participants: [newId],
+                    createdAt: Date.now(),
+                    updatedAt: Date.now(),
+                    lastMessageText: '',
+                    lastMessageTime: 0
+                });
+
+                enterMessengerWithUser(newUser);
+                showToast('Добро пожаловать в Пульс! +250 ⚡', 'success');
+            } catch (err) {
+                showToast('Ошибка регистрации. Проверьте Firestore (Test mode)', 'error');
+            }
+            btn.disabled = false;
+        });
+
+        function enterMessengerWithUser(userObj) {
+            if (isUserAdmin(userObj) && !userObj.verified) {
+                userObj.verified = true;
+                updateDoc(doc(db, 'users', userObj.id), { verified: true }).catch(() => {});
+            }
+
+            state.currentUser = userObj;
+            saveAccountToStorage(userObj);
+
+            if (Array.isArray(userObj.stickerPacks) && userObj.stickerPacks.length > 0) {
+                const merged = [...state.stickerPacks];
+                userObj.stickerPacks.forEach(cloudPack => {
+                    if (!merged.some(p => p.id === cloudPack.id)) merged.push(cloudPack);
+                });
+                state.stickerPacks = merged;
+                saveStickerPacksToStorage();
+            }
+
+            if (userObj.banned) {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.add('hidden');
+                document.getElementById('banned-screen').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('banned-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('back-to-saved-wrap').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+
+            setDoc(doc(db, 'chats', `saved_${userObj.id}`), {
+                id: `saved_${userObj.id}`,
+                type: 'saved',
+                participants: [userObj.id]
+            }, { merge: true }).catch(() => {});
+
+            updateSidebarProfileUI();
+            renderChatList();
+            startPresenceHeartbeat();
+        }
+
+        function updateSidebarProfileUI() {
+            const u = state.currentUser;
+            if (!u) return;
+            document.getElementById('sidebar-my-avatar').innerHTML = renderAvatarInnerHTML(u, 'w-11 h-11 rounded-2xl text-xl');
+            document.getElementById('sidebar-my-name').innerHTML = `<span class="truncate">${escapeHTML(u.name)}</span>${renderUserInlineBadgesHTML(u)}`;
+            document.getElementById('sidebar-my-login').textContent = `@${u.login}`;
+            document.getElementById('sidebar-pulses-badge').textContent = `${u.pulses ?? 250} ⚡`;
+        }
+
+        window.startAddAnotherAccount = function() {
+            closeSettingsModal();
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('back-to-saved-wrap').classList.remove('hidden');
+            renderSavedAccountsOnAuthScreen();
+        };
+
+        window.cancelAddAccountReturn = function() {
+            if (!state.currentUser) return;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('back-to-saved-wrap').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+        };
+
+        window.handleLogoutCurrent = function() {
+            if (state.currentUser) removeAccountFromStorage(state.currentUser.id);
+            state.currentUser = null;
+            state.activeChatId = null;
+            clearInterval(state.heartbeatInt);
+            closeSettingsModal();
+            document.getElementById('banned-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            renderSavedAccountsOnAuthScreen();
+        };
+
+        function startPresenceHeartbeat() {
+            clearInterval(state.heartbeatInt);
+            const ping = () => {
+                if (!state.currentUser) return;
+                updateDoc(doc(db, 'users', state.currentUser.id), { lastSeen: Date.now() }).catch(() => {});
+            };
+            ping();
+            state.heartbeatInt = setInterval(ping, 25000);
+        }
+
+        // =========================================================
+        // FIREBASE FIRESTORE REALTIME СИНХРОНИЗАЦИЯ
+        // =========================================================
+        function stopRealtimeListeners() {
+            state.unsubscribes.forEach(unsub => { try { unsub(); } catch (e) {} });
+            state.unsubscribes = [];
+            if (state.activeChatUnsub) { try { state.activeChatUnsub(); } catch (e) {} state.activeChatUnsub = null; }
+            if (state.activeChatMetaUnsub) { try { state.activeChatMetaUnsub(); } catch (e) {} state.activeChatMetaUnsub = null; }
+            clearInterval(state.heartbeatInt);
+        }
+
+        function setCloudIndicatorStatus(isOnline) {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (isOnline) {
+                badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>${t('cloud_status')}</span>`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold text-rose-500';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>Offline</span>`;
+            }
+        }
+
+        function startRealtimeListeners() {
+            stopRealtimeListeners();
+
+            const unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
+                setCloudIndicatorStatus(true);
+                state.allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                if (state.currentUser) {
+                    const freshMe = state.allUsers.find(u => u.id === state.currentUser.id);
+                    if (freshMe) {
+                        state.currentUser = freshMe;
+                        saveAccountToStorage(freshMe);
+                        if (freshMe.banned) {
+                            document.getElementById('app-screen').classList.add('hidden');
+                            document.getElementById('banned-screen').classList.remove('hidden');
+                            return;
+                        }
+                        updateSidebarProfileUI();
+                    }
+                } else {
+                    const savedUid = localStorage.getItem(LS_KEYS.ACTIVE_UID);
+                    if (savedUid) {
+                        const autoUser = state.allUsers.find(u => u.id === savedUid);
+                        if (autoUser) enterMessengerWithUser(autoUser);
+                    }
+                }
+
+                renderChatList();
+                updateActiveChatHeader();
+            }, () => setCloudIndicatorStatus(false));
+
+            const unsubChats = onSnapshot(collection(db, 'chats'), (snap) => {
+                state.userChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderChatList();
+                updateActiveChatHeader();
+            });
+
+            const unsubMarket = onSnapshot(doc(db, 'market', 'prices'), (snap) => {
+                state.giftMarketStats = snap.exists() ? (snap.data() || {}) : {};
+                if (!document.getElementById('gift-shop-modal').classList.contains('hidden')) {
+                    renderGiftShopGrid();
+                }
+            });
+
+            state.unsubscribes.push(unsubUsers, unsubChats, unsubMarket);
+        }
+
+        function subscribeToActiveChat(chatId) {
+            if (state.activeChatUnsub) { try { state.activeChatUnsub(); } catch (e) {} state.activeChatUnsub = null; }
+            if (state.activeChatMetaUnsub) { try { state.activeChatMetaUnsub(); } catch (e) {} state.activeChatMetaUnsub = null; }
+
+            state.activeChatMessages = [];
+            state.activeChatMeta = null;
+            renderMessages();
+
+            state.activeChatMetaUnsub = onSnapshot(doc(db, 'chats', chatId), (snap) => {
+                state.activeChatMeta = snap.exists() ? snap.data() : null;
+                renderTypingIndicator();
+            });
+
+            const msgsQuery = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'));
+            state.activeChatUnsub = onSnapshot(msgsQuery, (snap) => {
+                const prevLen = state.activeChatMessages.length;
+                state.activeChatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (state.currentUser && state.activeChatMessages.length > prevLen && prevLen > 0) {
+                    const lastMsg = state.activeChatMessages[state.activeChatMessages.length - 1];
+                    if (lastMsg.senderId !== state.currentUser.id) playTone(680, 0.09, 'sine', 0.07);
+                }
+                renderMessages();
+            });
+        }
+
+        // =========================================================
+        // СПИСОК ЧАТОВ, ИЗБРАННОЕ, ПОИСК ПО @USERNAME И ГРУППЫ
+        // =========================================================
+        function getDmChatId(uid1, uid2) {
+            return 'dm_' + [uid1, uid2].sort().join('_');
+        }
+
+        function getSavedChatId(uid) {
+            return 'saved_' + uid;
+        }
+
+        window.clearChatSearch = function() {
+            document.getElementById('chat-search-input').value = '';
+            renderChatList();
+        };
+
+        function showActiveChatPanel() {
+            document.getElementById('empty-chat-placeholder').classList.add('hidden');
+            document.getElementById('active-chat-view').classList.remove('hidden');
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar-pane').classList.add('hidden');
+                document.getElementById('chat-pane').classList.remove('hidden');
+                document.getElementById('chat-pane').classList.add('flex');
+            }
+        }
+
+        window.backToChatListMobile = function() {
+            state.activeChatId = null;
+            document.getElementById('sidebar-pane').classList.remove('hidden');
+            document.getElementById('chat-pane').classList.add('hidden');
+            document.getElementById('chat-pane').classList.remove('flex');
+            renderChatList();
+        };
+
+        function renderSavedMessagesPinnedItem() {
+            if (!state.currentUser) return '';
+            const savedId = getSavedChatId(state.currentUser.id);
+            const savedDoc = state.userChats.find(c => c.id === savedId);
+            const isActive = state.activeChatId === savedId;
+            const timeStr = savedDoc?.lastMessageTime
+                ? new Date(savedDoc.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : '';
+            const previewText = savedDoc?.lastMessageText || t('saved_messages_sub');
+
+            return `
+                <div onclick="openSavedMessagesChat()" class="p-2.5 rounded-2xl cursor-pointer flex items-center gap-3 transition-all mb-1 ${isActive ? 'bg-accent-soft border border-accent/40' : 'bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/5 dark:hover:bg-white/10'}">
+                    <div class="w-12 h-12 rounded-2xl bg-accent text-white flex items-center justify-center shadow-sm flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-sm font-extrabold truncate flex items-center gap-1.5">
+                                <span>${t('saved_messages_title')}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-accent/15 text-accent font-bold">📌</span>
+                            </p>
+                            <span class="text-[11px] text-slate-400 flex-shrink-0">${timeStr}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(previewText)}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.renderChatList = function() {
+            if (!state.currentUser) return;
+            const container = document.getElementById('chat-list-container');
+            const searchInput = document.getElementById('chat-search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            const rawQ = searchInput.value.trim().toLowerCase();
+            const q = rawQ.replace(/^@+/, '');
+
+            clearBtn.classList.toggle('hidden', rawQ.length === 0);
+
+            let html = '';
+            if (q.length > 0) {
+                const matches = state.allUsers.filter(u =>
+                    u.id !== state.currentUser.id &&
+                    (u.login.toLowerCase().includes(q) || u.name.toLowerCase().includes(q))
+                );
+
+                html += `<div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-accent">${t('search_global_header')}</div>`;
+                if (matches.length === 0) {
+                    html += `<div class="text-center py-6 text-xs text-slate-400">Никого не найдено по запросу «${escapeHTML(rawQ)}»</div>`;
+                } else {
+                    html += matches.map(u => `
+                        <div class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-between gap-2 transition">
+                            <div onclick="openUserProfileModal('${u.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+                                ${renderAvatarInnerHTML(u, 'w-11 h-11 rounded-2xl text-xl')}
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold flex items-center gap-1 truncate">${escapeHTML(u.name)}${renderUserInlineBadgesHTML(u)}</p>
+                                    <p class="text-xs font-mono text-slate-400 truncate">@${escapeHTML(u.login)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button type="button" onclick="openUserProfileModal('${u.id}')" class="px-2.5 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-semibold hover:opacity-80">${t('profile_action')}</button>
+                                <button type="button" onclick="openDirectChatWithUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold shadow-sm">${t('open_chat_action')}</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                container.innerHTML = html;
+                return;
+            }
+
+            html += renderSavedMessagesPinnedItem();
+
+            const myChats = state.userChats.filter(c =>
+                c.type !== 'saved' &&
+                Array.isArray(c.participants) &&
+                c.participants.includes(state.currentUser.id)
+            );
+
+            if (state.activeChatType === 'dm' && state.activeChatPartner && !myChats.some(c => c.id === state.activeChatId)) {
+                myChats.unshift({
+                    id: state.activeChatId,
+                    type: 'dm',
+                    participants: [state.currentUser.id, state.activeChatPartner.id],
+                    lastMessageText: '',
+                    lastMessageTime: Date.now()
+                });
+            }
+
+            myChats.sort((a, b) => (b.lastMessageTime || b.createdAt || 0) - (a.lastMessageTime || a.createdAt || 0));
+
+            if (myChats.length === 0) {
+                html += `
+                    <div class="text-center px-5 py-10">
+                        <div class="text-3xl mb-2">🔎</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">${t('no_chats_yet')}</p>
+                    </div>
+                `;
+                container.innerHTML = html;
+                return;
+            }
+
+            html += myChats.map(chat => {
+                const isActive = state.activeChatId === chat.id;
+                const timeStr = chat.lastMessageTime
+                    ? new Date(chat.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : '';
+
+                if (chat.type === 'group') {
+                    const membersCount = (chat.participants || []).length;
+                    return `
+                        <div onclick="openGroupChat('${chat.id}')" class="p-2.5 rounded-2xl cursor-pointer flex items-center gap-3 transition-all ${isActive ? 'bg-accent-soft border border-accent/40' : 'hover:bg-black/5 dark:hover:bg-white/5'}">
+                            ${renderAvatarInnerHTML(chat, 'w-12 h-12 rounded-2xl text-xl')}
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-1">
+                                    <p class="text-sm font-bold truncate">🔒 ${escapeHTML(chat.name || 'Группа')}</p>
+                                    <span class="text-[11px] text-slate-400 flex-shrink-0">${timeStr}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(chat.lastMessageText || `${membersCount} ${t('members_word')}`)}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const partnerId = (chat.participants || []).find(pid => pid !== state.currentUser.id);
+                    const partner = state.allUsers.find(u => u.id === partnerId);
+                    if (!partner) return '';
+                    const online = isUserOnline(partner.lastSeen);
+                    return `
+                        <div onclick="openDirectChatWithUser('${partner.id}')" class="p-2.5 rounded-2xl cursor-pointer flex items-center gap-3 transition-all ${isActive ? 'bg-accent-soft border border-accent/40' : 'hover:bg-black/5 dark:hover:bg-white/5'}">
+                            <div class="relative flex-shrink-0">
+                                ${renderAvatarInnerHTML(partner, 'w-12 h-12 rounded-2xl text-xl')}
+                                ${online ? '<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>' : ''}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-1">
+                                    <p class="text-sm font-bold flex items-center gap-1 truncate">${escapeHTML(partner.name)}${renderUserInlineBadgesHTML(partner)}</p>
+                                    <span class="text-[11px] text-slate-400 flex-shrink-0">${timeStr}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(chat.lastMessageText || `@${partner.login}`)}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            container.innerHTML = html;
+        };
+
+        window.openSavedMessagesChat = function() {
+            if (!state.currentUser) return;
+            const savedId = getSavedChatId(state.currentUser.id);
+            state.activeChatType = 'saved';
+            state.activeChatId = savedId;
+            state.activeChatPartner = null;
+            state.activeGroupObj = null;
+
+            showActiveChatPanel();
+            updateActiveChatHeader();
+            renderChatList();
+            subscribeToActiveChat(savedId);
+        };
+
+        window.openDirectChatWithUser = function(uid) {
+            const partner = state.allUsers.find(u => u.id === uid);
+            if (!partner || !state.currentUser) return;
+            if (partner.id === state.currentUser.id) { openSavedMessagesChat(); return; }
+
+            const dmId = getDmChatId(state.currentUser.id, partner.id);
+            state.activeChatType = 'dm';
+            state.activeChatPartner = partner;
+            state.activeGroupObj = null;
+            state.activeChatId = dmId;
+
+            document.getElementById('chat-search-input').value = '';
+            showActiveChatPanel();
+            updateActiveChatHeader();
+            renderChatList();
+            subscribeToActiveChat(dmId);
+        };
+
+        window.openGroupChat = function(groupId) {
+            const grp = state.userChats.find(g => g.id === groupId && g.type === 'group');
+            if (!grp) return;
+
+            state.activeChatType = 'group';
+            state.activeGroupObj = grp;
+            state.activeChatPartner = null;
+            state.activeChatId = grp.id;
+
+            showActiveChatPanel();
+            updateActiveChatHeader();
+            renderChatList();
+            subscribeToActiveChat(grp.id);
+        };
+
+        function updateActiveChatHeader() {
+            if (!state.activeChatId) return;
+            const avEl = document.getElementById('chat-header-avatar');
+            const titleEl = document.getElementById('chat-header-title');
+            const subEl = document.getElementById('chat-header-subtitle');
+            const giftBtn = document.getElementById('header-gift-btn');
+            const grpBtn = document.getElementById('header-group-members-btn');
+
+            if (state.activeChatType === 'saved') {
+                avEl.innerHTML = `
+                    <div class="w-10 h-10 rounded-2xl bg-accent text-white flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                        </svg>
+                    </div>
+                `;
+                titleEl.innerHTML = `<span class="truncate">${t('saved_messages_title')}</span>`;
+                subEl.innerHTML = `<span class="text-accent font-semibold">${t('saved_messages_sub')}</span>`;
+                giftBtn.classList.add('hidden');
+                grpBtn.classList.add('hidden');
+            } else if (state.activeChatType === 'group') {
+                const grp = state.userChats.find(g => g.id === state.activeChatId) || state.activeGroupObj;
+                if (!grp) return;
+                state.activeGroupObj = grp;
+                const membersList = grp.participants || [];
+                avEl.innerHTML = renderAvatarInnerHTML(grp, 'w-10 h-10 rounded-2xl text-lg');
+                titleEl.innerHTML = `<span class="truncate">🔒 ${escapeHTML(grp.name)}</span>`;
+                subEl.innerHTML = `<span>${t('private_group_sub')} · ${membersList.length} ${t('members_word')}</span>`;
+                giftBtn.classList.add('hidden');
+                grpBtn.classList.remove('hidden');
+            } else if (state.activeChatType === 'dm' && state.activeChatPartner) {
+                const freshPartner = state.allUsers.find(u => u.id === state.activeChatPartner.id) || state.activeChatPartner;
+                state.activeChatPartner = freshPartner;
+                avEl.innerHTML = renderAvatarInnerHTML(freshPartner, 'w-10 h-10 rounded-2xl text-lg');
+                titleEl.innerHTML = `<span class="truncate">${escapeHTML(freshPartner.name)}</span>${renderUserInlineBadgesHTML(freshPartner)}`;
+                const online = isUserOnline(freshPartner.lastSeen);
+                subEl.innerHTML = online
+                    ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-600 dark:text-emerald-400 font-semibold">${t('online')}</span>`
+                    : `<span>@${escapeHTML(freshPartner.login)} · ${t('was_online')} ${formatLastSeen(freshPartner.lastSeen)}</span>`;
+                giftBtn.classList.remove('hidden');
+                grpBtn.classList.add('hidden');
+            }
+        }
+
+        window.handleHeaderProfileClick = function() {
+            if (state.activeChatType === 'saved' && state.currentUser) {
+                openUserProfileModal(state.currentUser.id);
+            } else if (state.activeChatType === 'dm' && state.activeChatPartner) {
+                openUserProfileModal(state.activeChatPartner.id);
+            } else if (state.activeChatType === 'group') {
+                openGroupInfoModal();
+            }
+        };
+
+        // =========================================================
+        // ОТРИСОВКА И ОТПРАВКА СООБЩЕНИЙ
+        // =========================================================
+        function renderMessages() {
+            const container = document.getElementById('messages-container');
+            if (!container || !state.activeChatId || !state.currentUser) return;
+
+            const chatMsgs = state.activeChatMessages;
+            if (chatMsgs.length === 0) {
+                if (state.activeChatType === 'saved') {
+                    container.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center p-6 opacity-85">
+                            <div class="w-16 h-16 rounded-3xl bg-accent-soft text-accent flex items-center justify-center text-3xl mb-3">🔖</div>
+                            <p class="text-sm font-extrabold">${t('saved_messages_empty_title')}</p>
+                            <p class="text-xs text-slate-400 max-w-xs mt-1 leading-relaxed">${t('saved_messages_empty_desc')}</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center p-6 opacity-80">
+                            <div class="text-4xl mb-2">✨</div>
+                            <p class="text-sm font-bold">Приватный диалог открыт</p>
+                            <p class="text-xs text-slate-400 max-w-xs mt-1">Отправьте сообщение, голосовое, видеокружок, стикер или подарок!</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            container.innerHTML = chatMsgs.map(m => {
+                const isMine = m.senderId === state.currentUser.id;
+                const time = new Date(m.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const senderObj = state.allUsers.find(u => u.id === m.senderId);
+                const senderTitle = (!isMine && state.activeChatType === 'group')
+                    ? `<p onclick="openUserProfileModal('${m.senderId}')" class="text-[11px] font-extrabold text-accent cursor-pointer mb-1">${escapeHTML(senderObj?.name || m.senderName || 'Участник')}</p>`
+                    : '';
+
+                let bodyHTML = '';
+                if (m.type === 'photo') {
+                    bodyHTML = `<img src="${m.mediaUrl}" onclick="openLightbox('${m.mediaUrl}')" class="max-w-[240px] sm:max-w-[290px] rounded-2xl cursor-zoom-in">`;
+                } else if (m.type === 'video') {
+                    bodyHTML = `<video src="${m.mediaUrl}" controls class="max-w-[250px] sm:max-w-[300px] rounded-2xl"></video>`;
+                } else if (m.type === 'circle') {
+                    bodyHTML = `
+                        <div class="video-circle-wrap my-1">
+                            <video src="${m.mediaUrl}" controls playsinline></video>
+                        </div>
+                    `;
+                } else if (m.type === 'voice') {
+                    bodyHTML = `
+                        <div class="flex items-center gap-2 min-w-[190px]">
+                            <span class="text-lg">🎤</span>
+                            <audio src="${m.mediaUrl}" controls class="h-8 max-w-[190px]"></audio>
+                        </div>
+                    `;
+                } else if (m.type === 'sticker') {
+                    const packJSON = m.packObj ? escapeHTML(JSON.stringify(m.packObj)) : '';
+                    bodyHTML = `
+                        <div class="text-center">
+                            <img src="${m.mediaUrl}" class="w-28 h-28 object-contain mx-auto">
+                            ${m.packObj ? `<button type="button" onclick='saveSharedStickerPack(${packJSON})' class="mt-1 px-2.5 py-1 rounded-xl bg-accent-soft text-accent text-[10px] font-bold">+ Добавить стикерпак</button>` : ''}
+                        </div>
+                    `;
+                } else if (m.type === 'gift') {
+                    const g = GIFT_CATALOG.find(item => item.id === m.giftId) || GIFT_CATALOG[0];
+                    bodyHTML = `
+                        <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-center min-w-[180px]">
+                            ${renderGiftVectorSVG(g, 'w-16 h-16')}
+                            <p class="text-xs font-extrabold mt-1.5">🎁 ${escapeHTML(g.name)}</p>
+                            <p class="text-[11px] text-amber-600 dark:text-amber-400 font-bold">${m.giftPrice || g.basePrice} ⚡</p>
+                            ${m.text ? `<p class="text-xs mt-1 italic opacity-90">«${escapeHTML(m.text)}»</p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    bodyHTML = `<p class="text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHTML(m.text)}</p>`;
+                }
+
+                const bubbleClass = (m.type === 'sticker' || m.type === 'circle')
+                    ? ''
+                    : isMine
+                        ? 'bg-accent text-white rounded-3xl rounded-br-md px-3.5 py-2.5 shadow-sm'
+                        : 'surface-panel rounded-3xl rounded-bl-md px-3.5 py-2.5';
+
+                return `
+                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[82%] sm:max-w-[70%] ${bubbleClass}">
+                            ${senderTitle}
+                            ${bodyHTML}
+                            <div class="text-[10px] mt-1 text-right ${isMine && m.type !== 'sticker' && m.type !== 'circle' ? 'text-white/75' : 'text-slate-400'}">
+                                ${time} ${isMine ? '✓✓' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function getPreviewTextForPayload(payload) {
+            if (payload.type === 'voice') return t('voice_msg_label');
+            if (payload.type === 'photo') return t('photo_msg_label');
+            if (payload.type === 'video') return t('video_msg_label');
+            if (payload.type === 'circle') return t('circle_msg_label');
+            if (payload.type === 'sticker') return t('sticker_msg_label');
+            if (payload.type === 'gift') return t('gift_msg_label');
+            return payload.text || '';
+        }
+
+        async function sendMessagePayload(payload) {
+            if (!state.currentUser || !state.activeChatId || state.currentUser.banned) return;
+            const now = Date.now();
+            const chatId = state.activeChatId;
+
+            const chatPatch = {
+                id: chatId,
+                type: state.activeChatType || 'dm',
+                lastMessageText: getPreviewTextForPayload(payload),
+                lastMessageTime: now,
+                updatedAt: now
+            };
+            if (state.activeChatType === 'saved') {
+                chatPatch.participants = [state.currentUser.id];
+            } else if (state.activeChatType === 'dm' && state.activeChatPartner) {
+                chatPatch.participants = [state.currentUser.id, state.activeChatPartner.id];
+            }
+
+            await setDoc(doc(db, 'chats', chatId), chatPatch, { merge: true });
+
+            await addDoc(collection(db, 'chats', chatId, 'messages'), {
+                senderId: state.currentUser.id,
+                senderName: state.currentUser.name,
+                createdAt: now,
+                ...payload
+            });
+            playTone(520, 0.06, 'sine', 0.05);
+        }
+
+        document.getElementById('message-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('message-input');
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.value = '';
+            sendTypingStatus(false);
+            await sendMessagePayload({ type: 'text', text });
+        });
+
+        window.handleMessageTypingInput = function() {
+            sendTypingStatus(true);
+            clearTimeout(state.typingTimeout);
+            state.typingTimeout = setTimeout(() => sendTypingStatus(false), 3000);
+        };
+
+        function sendTypingStatus(isTyping) {
+            if (!state.currentUser || !state.activeChatId || state.activeChatType === 'saved') return;
+            updateDoc(doc(db, 'chats', state.activeChatId), {
+                [`typing.${state.currentUser.id}`]: isTyping ? Date.now() : 0
+            }).catch(() => {});
+        }
+
+        function renderTypingIndicator() {
+            const box = document.getElementById('typing-indicator');
+            const txt = document.getElementById('typing-text');
+            if (!box || !txt || !state.activeChatId || !state.currentUser || state.activeChatType === 'saved') {
+                if (box) box.classList.add('hidden');
+                return;
+            }
+            const typingMap = state.activeChatMeta?.typing || {};
+            const now = Date.now();
+            const activeNames = Object.entries(typingMap)
+                .filter(([uid, ts]) => uid !== state.currentUser.id && ts && (now - ts) < 5500)
+                .map(([uid]) => state.allUsers.find(u => u.id === uid)?.name)
+                .filter(Boolean);
+
+            if (activeNames.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            txt.textContent = activeNames.length === 1
+                ? `${activeNames[0]} ${t('typing_single')}`
+                : `${activeNames.join(', ')} ${t('typing_multi')}`;
+        }
+
+        window.openLightbox = function(url) {
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        };
+
+        // =========================================================
+        // МЕДИА: ФОТО, ВИДЕО, ГОЛОСОВЫЕ И ВИДЕОКРУЖКИ
+        // =========================================================
+        window.handleMediaAttachment = async function(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+
+            if (file.type.startsWith('image/')) {
+                const compressed = await compressImageFile(file, 720, 0.78);
+                await sendMessagePayload({ type: 'photo', mediaUrl: compressed });
+            } else if (file.type.startsWith('video/')) {
+                if (file.size > 750 * 1024) {
+                    showToast('Видео должно быть до 750 КБ для мгновенной отправки в облако', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    await sendMessagePayload({ type: 'video', mediaUrl: ev.target.result });
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        window.startVoiceRecording = async function() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.voiceChunks = [];
+                state.voiceRecorder = new MediaRecorder(stream);
+                state.voiceRecorder.ondataavailable = e => { if (e.data.size > 0) state.voiceChunks.push(e.data); };
+                state.voiceRecorder.start();
+
+                state.voiceSeconds = 0;
+                document.getElementById('voice-timer').textContent = '00:00';
+                document.getElementById('voice-recording-bar').classList.remove('hidden');
+                clearInterval(state.voiceTimerInt);
+                state.voiceTimerInt = setInterval(() => {
+                    state.voiceSeconds++;
+                    const m = String(Math.floor(state.voiceSeconds / 60)).padStart(2, '0');
+                    const s = String(state.voiceSeconds % 60).padStart(2, '0');
+                    document.getElementById('voice-timer').textContent = `${m}:${s}`;
+                }, 1000);
+            } catch (e) {
+                showToast('Нет доступа к микрофону', 'error');
+            }
+        };
+
+        window.cancelVoiceRecording = function() {
+            clearInterval(state.voiceTimerInt);
+            if (state.voiceRecorder) {
+                state.voiceRecorder.stream.getTracks().forEach(tr => tr.stop());
+                state.voiceRecorder = null;
+            }
+            document.getElementById('voice-recording-bar').classList.add('hidden');
+        };
+
+        window.finishAndSendVoice = function() {
+            if (!state.voiceRecorder) return;
+            clearInterval(state.voiceTimerInt);
+            const rec = state.voiceRecorder;
+            rec.onstop = () => {
+                const blob = new Blob(state.voiceChunks, { type: 'audio/webm' });
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    await sendMessagePayload({ type: 'voice', mediaUrl: ev.target.result });
+                };
+                reader.readAsDataURL(blob);
+                rec.stream.getTracks().forEach(tr => tr.stop());
+            };
+            rec.stop();
+            state.voiceRecorder = null;
+            document.getElementById('voice-recording-bar').classList.add('hidden');
+        };
+
+        window.openCircleRecorderModal = async function() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 280, height: 280 }, audio: true });
+                state.circleStream = stream;
+                const videoEl = document.getElementById('circle-preview-video');
+                videoEl.srcObject = stream;
+
+                state.circleChunks = [];
+                state.circleRecorder = new MediaRecorder(stream);
+                state.circleRecorder.ondataavailable = e => { if (e.data.size > 0) state.circleChunks.push(e.data); };
+                state.circleRecorder.start();
+
+                state.circleSeconds = 0;
+                document.getElementById('circle-timer').textContent = '00:00 / 00:15';
+                document.getElementById('circle-recorder-modal').classList.remove('hidden');
+
+                clearInterval(state.circleTimerInt);
+                state.circleTimerInt = setInterval(() => {
+                    state.circleSeconds++;
+                    const s = String(state.circleSeconds).padStart(2, '0');
+                    document.getElementById('circle-timer').textContent = `00:${s} / 00:15`;
+                    if (state.circleSeconds >= 15) finishAndSendCircle();
+                }, 1000);
+            } catch (e) {
+                showToast('Нет доступа к камере или микрофону', 'error');
+            }
+        };
+
+        window.closeCircleRecorderModal = function() {
+            clearInterval(state.circleTimerInt);
+            if (state.circleStream) {
+                state.circleStream.getTracks().forEach(tr => tr.stop());
+                state.circleStream = null;
+            }
+            state.circleRecorder = null;
+            document.getElementById('circle-recorder-modal').classList.add('hidden');
+        };
+
+        window.finishAndSendCircle = function() {
+            if (!state.circleRecorder) return;
+            clearInterval(state.circleTimerInt);
+            const rec = state.circleRecorder;
+            const stream = state.circleStream;
+            rec.onstop = () => {
+                const blob = new Blob(state.circleChunks, { type: 'video/webm' });
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    await sendMessagePayload({ type: 'circle', mediaUrl: ev.target.result });
+                };
+                reader.readAsDataURL(blob);
+                if (stream) stream.getTracks().forEach(tr => tr.stop());
+            };
+            rec.stop();
+            state.circleRecorder = null;
+            state.circleStream = null;
+            document.getElementById('circle-recorder-modal').classList.add('hidden');
+        };
+
+        // =========================================================
+        // ЭМОДЗИ И КОНСТРУКТОР СТИКЕРПАКОВ
+        // =========================================================
+        window.toggleEmojiDrawer = function(force) {
+            const drawer = document.getElementById('emoji-sticker-drawer');
+            const show = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !show);
+            if (show) renderEmojiDrawer();
+        };
+
+        window.switchDrawerTab = function(tab) {
+            const isEm = tab === 'emojis';
+            document.getElementById('drawer-emojis-content').classList.toggle('hidden', !isEm);
+            document.getElementById('drawer-stickers-content').classList.toggle('hidden', isEm);
+            document.getElementById('drawer-tab-emojis').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${isEm ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+            document.getElementById('drawer-tab-stickers').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${!isEm ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+            if (!isEm) renderStickerPacksDrawer();
+        };
+
+        function renderEmojiDrawer() {
+            const cats = [
+                { id: 'smileys', label: '😀 Смайлы' },
+                { id: 'gestures', label: '👍 Жесты' },
+                { id: 'animals', label: '🦊 Животные' },
+                { id: 'food', label: '🍕 Еда' },
+                { id: 'objects', label: '⚡ Предметы' }
+            ];
+            document.getElementById('emoji-categories-bar').innerHTML = cats.map(c => `
+                <button type="button" onclick="selectEmojiCat('${c.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeEmojiCategory === c.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${c.label}</button>
+            `).join('');
+
+            const list = EMOJI_CATEGORIES[state.activeEmojiCategory] || EMOJI_CATEGORIES.smileys;
+            document.getElementById('emoji-grid').innerHTML = list.map(em => `
+                <button type="button" onclick="insertEmoji('${em}')" class="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition">${em}</button>
+            `).join('');
+        }
+
+        window.selectEmojiCat = function(id) {
+            state.activeEmojiCategory = id;
+            renderEmojiDrawer();
+        };
+
+        window.insertEmoji = function(em) {
+            const inp = document.getElementById('message-input');
+            inp.value += em;
+            inp.focus();
+        };
+
+        function renderStickerPacksDrawer() {
+            const tabsBox = document.getElementById('sticker-packs-tabs');
+            const grid = document.getElementById('sticker-grid');
+
+            if (state.stickerPacks.length === 0) {
+                tabsBox.innerHTML = '';
+                grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-6">У вас пока нет стикерпаков. Нажмите «+ Создать пак»!</p>`;
+                return;
+            }
+
+            if (!state.activeStickerPackId || !state.stickerPacks.some(p => p.id === state.activeStickerPackId)) {
+                state.activeStickerPackId = state.stickerPacks[0].id;
+            }
+
+            tabsBox.innerHTML = state.stickerPacks.map(p => `
+                <button type="button" onclick="selectStickerPack('${p.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeStickerPackId === p.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${escapeHTML(p.title)}</button>
+            `).join('');
+
+            const activePack = state.stickerPacks.find(p => p.id === state.activeStickerPackId);
+            grid.innerHTML = (activePack?.stickers || []).map((src, idx) => `
+                <button type="button" onclick="sendStickerFromPack(${idx})" class="p-1.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition">
+                    <img src="${src}" class="w-16 h-16 object-contain mx-auto">
+                </button>
+            `).join('');
+        }
+
+        window.selectStickerPack = function(id) {
+            state.activeStickerPackId = id;
+            renderStickerPacksDrawer();
+        };
+
+        window.sendStickerFromPack = async function(idx) {
+            const pack = state.stickerPacks.find(p => p.id === state.activeStickerPackId);
+            if (!pack || !pack.stickers[idx]) return;
+            toggleEmojiDrawer(false);
+            await sendMessagePayload({
+                type: 'sticker',
+                mediaUrl: pack.stickers[idx],
+                packObj: pack
+            });
+        };
+
+        window.saveSharedStickerPack = function(packObj) {
+            if (!packObj || !packObj.id) return;
+            if (state.stickerPacks.some(p => p.id === packObj.id)) {
+                showToast('Этот стикерпак уже есть у вас', 'info');
+                return;
+            }
+            state.stickerPacks.push(packObj);
+            state.activeStickerPackId = packObj.id;
+            saveStickerPacksToStorage();
+            if (state.currentUser) {
+                updateDoc(doc(db, 'users', state.currentUser.id), { stickerPacks: arrayUnion(packObj) }).catch(() => {});
+            }
+            showToast(`Стикерпак «${packObj.title}» добавлен!`, 'success');
+        };
+
+        window.openStickerCreatorModal = function() {
+            state.draftStickers = [];
+            document.getElementById('new-pack-title').value = '';
+            document.getElementById('draft-stickers-preview').innerHTML = '';
+            document.getElementById('sticker-creator-modal').classList.remove('hidden');
+        };
+
+        window.closeStickerCreatorModal = function() {
+            document.getElementById('sticker-creator-modal').classList.add('hidden');
+        };
+
+        window.handleStickerImagesUpload = async function(event) {
+            const files = Array.from(event.target.files || []).slice(0, 12 - state.draftStickers.length);
+            for (const f of files) {
+                const compressed = await compressImageFile(f, 180, 0.8);
+                state.draftStickers.push(compressed);
+            }
+            document.getElementById('draft-stickers-preview').innerHTML = state.draftStickers.map(src => `
+                <img src="${src}" class="w-16 h-16 object-contain rounded-xl bg-white/50 dark:bg-slate-800 p-1 mx-auto">
+            `).join('');
+        };
+
+        window.saveNewStickerPack = function() {
+            const title = document.getElementById('new-pack-title').value.trim();
+            if (!title) { showToast('Введите название стикерпака', 'error'); return; }
+            if (state.draftStickers.length === 0) { showToast('Добавьте хотя бы одну картинку', 'error'); return; }
+
+            const newPack = {
+                id: 'pack_' + Date.now(),
+                title,
+                stickers: [...state.draftStickers]
+            };
+            state.stickerPacks.push(newPack);
+            state.activeStickerPackId = newPack.id;
+            saveStickerPacksToStorage();
+            if (state.currentUser) {
+                updateDoc(doc(db, 'users', state.currentUser.id), { stickerPacks: arrayUnion(newPack) }).catch(() => {});
+            }
+            closeStickerCreatorModal();
+            renderStickerPacksDrawer();
+            showToast('Стикерпак создан!', 'success');
+        };
+
+        // =========================================================
+        // МАГАЗИН 30 ВЕКТОРНЫХ ПОДАРКОВ И РУЛЕТКА УЛУЧШЕНИЯ
+        // =========================================================
+        function getDynamicGiftPrice(giftObj) {
+            const stat = state.giftMarketStats[giftObj.id];
+            if (!stat || !stat.demandScore) return giftObj.basePrice;
+            const elapsedMins = Math.max(0, (Date.now() - (stat.updatedAt || Date.now())) / 60000);
+            const cooledDemand = Math.max(0, stat.demandScore - Math.floor(elapsedMins / 3));
+            const multiplier = 1 + (cooledDemand * 0.08);
+            return Math.max(giftObj.basePrice, Math.round(giftObj.basePrice * multiplier));
+        }
+
+        window.openGiftShopModal = function(preselectUid) {
+            if (!state.currentUser) return;
+            document.getElementById('shop-balance-badge').textContent = `${state.currentUser.pulses ?? 250} ⚡`;
+            document.getElementById('gift-caption-input').value = '';
+
+            const sel = document.getElementById('gift-recipient-select');
+            const others = state.allUsers.filter(u => u.id !== state.currentUser.id);
+            sel.innerHTML = `<option value="${state.currentUser.id}">Себе (${escapeHTML(state.currentUser.name)})</option>` +
+                others.map(u => `<option value="${u.id}">${escapeHTML(u.name)} (@${escapeHTML(u.login)})</option>`).join('');
+
+            if (preselectUid) sel.value = preselectUid;
+
+            const cats = [
+                { id: 'all', label: 'Все (30)' },
+                { id: 'phones', label: '📱 Телефоны' },
+                { id: 'gadgets', label: '🎧 Гаджеты' },
+                { id: 'collect', label: '🐸 Коллекция' },
+                { id: 'luxury', label: '👑 Люкс' },
+                { id: 'auto', label: '🏎️ Авто и Джеты' },
+                { id: 'space', label: '🚀 Космос' }
+            ];
+            document.getElementById('gift-categories-bar').innerHTML = cats.map(c => `
+                <button type="button" onclick="selectGiftCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeGiftCategory === c.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${c.label}</button>
+            `).join('');
+
+            renderGiftShopGrid();
+            document.getElementById('gift-shop-modal').classList.remove('hidden');
+        };
+
+        window.closeGiftShopModal = function() {
+            document.getElementById('gift-shop-modal').classList.add('hidden');
+        };
+
+        window.selectGiftCategory = function(cat) {
+            state.activeGiftCategory = cat;
+            openGiftShopModal(document.getElementById('gift-recipient-select').value);
+        };
+
+        function renderGiftShopGrid() {
+            const grid = document.getElementById('gift-shop-grid');
+            const items = state.activeGiftCategory === 'all'
+                ? GIFT_CATALOG
+                : GIFT_CATALOG.filter(g => g.cat === state.activeGiftCategory);
+
+            grid.innerHTML = items.map(g => {
+                const price = getDynamicGiftPrice(g);
+                const growthPct = Math.round(((price - g.basePrice) / g.basePrice) * 100);
+                return `
+                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent hover:border-accent flex flex-col justify-between text-center transition">
+                        <div>
+                            ${renderGiftVectorSVG(g, 'w-14 h-14')}
+                            <p class="text-xs font-extrabold mt-2 truncate">${escapeHTML(g.name)}</p>
+                            <p class="text-xs font-black text-amber-600 dark:text-amber-400 mt-0.5">
+                                ${price} ⚡
+                                ${growthPct > 0 ? `<span class="text-[10px] text-emerald-500">📈 +${growthPct}%</span>` : ''}
+                            </p>
+                        </div>
+                        <button type="button" onclick="buyAndSendGift('${g.id}')" class="mt-2.5 w-full py-1.5 rounded-xl bg-accent text-white text-xs font-bold shadow-sm hover:opacity-90">Купить</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.buyAndSendGift = async function(giftId) {
+            if (!state.currentUser) return;
+            const g = GIFT_CATALOG.find(item => item.id === giftId);
+            if (!g) return;
+
+            const price = getDynamicGiftPrice(g);
+            const balance = state.currentUser.pulses ?? 250;
+            if (balance < price) {
+                showToast(`Недостаточно Пульсов! Нужно ${price} ⚡`, 'error');
+                return;
+            }
+
+            const recipientId = document.getElementById('gift-recipient-select').value || state.currentUser.id;
+            const recipient = state.allUsers.find(u => u.id === recipientId) || state.currentUser;
+            const caption = document.getElementById('gift-caption-input').value.trim();
+
+            try {
+                await updateDoc(doc(db, 'users', state.currentUser.id), { pulses: increment(-price) });
+
+                const giftInstance = {
+                    instanceId: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    giftId: g.id,
+                    tier: 0,
+                    fromId: state.currentUser.id,
+                    fromName: state.currentUser.name,
+                    caption,
+                    receivedAt: Date.now()
+                };
+                await updateDoc(doc(db, 'users', recipient.id), { gifts: arrayUnion(giftInstance) });
+
+                const prevStat = state.giftMarketStats[g.id] || { demandScore: 0, updatedAt: Date.now() };
+                const elapsedMins = Math.max(0, (Date.now() - (prevStat.updatedAt || Date.now())) / 60000);
+                const cooled = Math.max(0, (prevStat.demandScore || 0) - Math.floor(elapsedMins / 3));
+                const nextDemand = cooled + 1;
+                const nextPrice = Math.max(g.basePrice, Math.round(g.basePrice * (1 + nextDemand * 0.08)));
+
+                await setDoc(doc(db, 'market', 'prices'), {
+                    [g.id]: { currentPrice: nextPrice, demandScore: nextDemand, updatedAt: Date.now() }
+                }, { merge: true });
+
+                if (recipient.id !== state.currentUser.id) {
+                    const dmId = getDmChatId(state.currentUser.id, recipient.id);
+                    const now = Date.now();
+                    await setDoc(doc(db, 'chats', dmId), {
+                        id: dmId,
+                        type: 'dm',
+                        participants: [state.currentUser.id, recipient.id],
+                        lastMessageText: t('gift_msg_label'),
+                        lastMessageTime: now,
+                        updatedAt: now
+                    }, { merge: true });
+
+                    await addDoc(collection(db, 'chats', dmId, 'messages'), {
+                        senderId: state.currentUser.id,
+                        senderName: state.currentUser.name,
+                        type: 'gift',
+                        giftId: g.id,
+                        giftPrice: price,
+                        text: caption,
+                        createdAt: now
+                    });
+                }
+
+                closeGiftShopModal();
+                playTone(880, 0.14, 'triangle', 0.1);
+                showToast(recipient.id === state.currentUser.id ? `Вы купили себе ${g.name}!` : `Подарок «${g.name}» отправлен!`, 'success');
+            } catch (err) {
+                showToast('Ошибка покупки подарка', 'error');
+            }
+        };
+
+        // Рулетка апгрейда подарков
+        window.openUpgradeModal = function(giftIdx) {
+            if (!state.currentUser || !Array.isArray(state.currentUser.gifts)) return;
+            const owned = state.currentUser.gifts[giftIdx];
+            if (!owned) return;
+            const curTier = owned.tier || 0;
+            if (curTier >= 4) {
+                showToast('Достигнут максимальный Мифический уровень!', 'info');
+                return;
+            }
+            state.upgradeTargetGiftIndex = giftIdx;
+            state.upgradeChance = 55;
+            state.isSpinning = false;
+
+            const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
+            document.getElementById('upgrade-subtitle').textContent = `${g.name}: ${UPGRADE_TIERS[curTier].nameRu} → ${UPGRADE_TIERS[curTier + 1].nameRu}`;
+            selectUpgradeChance(55);
+            renderRouletteStrip(g, false);
+            document.getElementById('upgrade-modal').classList.remove('hidden');
+        };
+
+        window.closeUpgradeModal = function() {
+            if (state.isSpinning) return;
+            document.getElementById('upgrade-modal').classList.add('hidden');
+        };
+
+        window.selectUpgradeChance = function(pct) {
+            if (state.isSpinning) return;
+            state.upgradeChance = pct;
+            [35, 55, 80].forEach(v => {
+                const btn = document.getElementById(`chance-btn-${v}`);
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold ${v === pct ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+            });
+            const cost = pct === 35 ? 15 : pct === 55 ? 25 : 40;
+            document.getElementById('spin-upgrade-btn').textContent = `Крутить улучшение (${cost} ⚡)`;
+        };
+
+        function renderRouletteStrip(giftObj, isWin) {
+            const strip = document.getElementById('roulette-strip');
+            strip.style.transition = 'none';
+            strip.style.transform = 'translateX(0px)';
+            const cells = [];
+            for (let i = 0; i < 40; i++) {
+                const winSlot = i === 32 ? isWin : (Math.random() * 100 < state.upgradeChance);
+                cells.push(`
+                    <div class="w-20 h-20 rounded-2xl flex-shrink-0 flex flex-col items-center justify-center border-2 ${winSlot ? 'border-emerald-400 bg-emerald-500/20' : 'border-rose-500/40 bg-rose-500/10'}">
+                        <span class="text-2xl">${winSlot ? giftObj.icon : '💥'}</span>
+                        <span class="text-[10px] font-bold mt-1 ${winSlot ? 'text-emerald-300' : 'text-rose-300'}">${winSlot ? 'АПГРЕЙД' : 'СГОРЕЛ'}</span>
+                    </div>
+                `);
+            }
+            strip.innerHTML = cells.join('');
+        }
+
+        window.spinGiftUpgradeRoulette = async function() {
+            if (state.isSpinning || !state.currentUser) return;
+            const owned = state.currentUser.gifts[state.upgradeTargetGiftIndex];
+            if (!owned) return;
+
+            const cost = state.upgradeChance === 35 ? 15 : state.upgradeChance === 55 ? 25 : 40;
+            if ((state.currentUser.pulses ?? 0) < cost) {
+                showToast(`Недостаточно Пульсов (нужно ${cost} ⚡)`, 'error');
+                return;
+            }
+
+            state.isSpinning = true;
+            await updateDoc(doc(db, 'users', state.currentUser.id), { pulses: increment(-cost) });
+
+            const isWin = (Math.random() * 100) < state.upgradeChance;
+            const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
+            renderRouletteStrip(g, isWin);
+
+            const strip = document.getElementById('roulette-strip');
+            const targetOffset = (32 * 88) - 160 + (Math.random() * 30 - 15);
+            requestAnimationFrame(() => {
+                strip.style.transition = 'transform 4.2s cubic-bezier(0.12, 0.85, 0.18, 1)';
+                strip.style.transform = `translateX(-${targetOffset}px)`;
+            });
+
+            setTimeout(async () => {
+                state.isSpinning = false;
+                if (isWin) {
+                    const nextTier = (owned.tier || 0) + 1;
+                    const updatedGifts = [...state.currentUser.gifts];
+                    updatedGifts[state.upgradeTargetGiftIndex] = { ...owned, tier: nextTier };
+                    await updateDoc(doc(db, 'users', state.currentUser.id), { gifts: updatedGifts });
+                    playTone(960, 0.25, 'sine', 0.12);
+                    showToast(`УСПЕХ! Подарок улучшен до уровня «${UPGRADE_TIERS[nextTier].nameRu}»!`, 'success');
+                    closeUpgradeModal();
+                    renderSettingsMyGifts();
+                } else {
+                    playTone(180, 0.28, 'sawtooth', 0.09);
+                    showToast('Не повезло в этот раз! Попробуйте снова ⚡', 'error');
+                }
+            }, 4350);
+        };
+
+        // =========================================================
+        // ПРОСМОТР ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ И ОФОРМЛЕНИЕ
+        // =========================================================
+        window.openUserProfileModal = function(uid) {
+            const u = state.allUsers.find(item => item.id === uid);
+            if (!u) return;
+
+            const card = document.getElementById('user-profile-card');
+            card.style.backgroundColor = u.cardColor || '';
+            card.classList.toggle('decor-neon-frame', Array.isArray(u.decorations) && u.decorations.includes('neon'));
+
+            const bannerEl = document.getElementById('user-profile-banner');
+            if (u.banner && u.banner.startsWith('data:image')) {
+                bannerEl.style.background = `url(${u.banner}) center/cover no-repeat`;
+            } else {
+                bannerEl.style.background = u.banner || 'linear-gradient(135deg, #6366f1, #ec4899)';
+            }
+
+            // Слой украшений профиля (гирлянды, шарики, ёлки, снег, звёзды)
+            const decLayer = document.getElementById('user-profile-decorations-layer');
+            const decs = Array.isArray(u.decorations) ? u.decorations : [];
+            let decHTML = '';
+            if (decs.includes('garland')) {
+                const bulbs = ['🔴','🟡','🟢','🔵','🟣','🟠','🔴','🟡','🟢','🔵'];
+                decHTML += `<div class="flex justify-around px-2 pt-1 text-sm">${bulbs.map((b, i) => `<span class="decor-bulb" style="animation-delay:${i * 0.15}s">${b}</span>`).join('')}</div>`;
+            }
+            if (decs.includes('balloons')) {
+                decHTML += `<span class="decor-balloon absolute top-14 left-4 text-2xl">🎈</span><span class="decor-balloon absolute top-16 right-5 text-2xl" style="animation-delay:0.8s">🎈</span>`;
+            }
+            if (decs.includes('trees')) {
+                decHTML += `<span class="absolute bottom-2 left-3 text-2xl opacity-85">🎄</span><span class="absolute bottom-2 right-3 text-2xl opacity-85">🎄</span>`;
+            }
+            if (decs.includes('snow')) {
+                decHTML += [12, 30, 52, 74, 88].map((left, i) => `<span class="decor-snow absolute top-0 text-sm" style="left:${left}%;animation-delay:${i * 0.6}s">❄️</span>`).join('');
+            }
+            if (decs.includes('stars')) {
+                decHTML += `<span class="decor-bulb absolute top-20 left-10 text-base">✨</span><span class="decor-bulb absolute top-12 right-12 text-base" style="animation-delay:0.5s">🌟</span>`;
+            }
+            decLayer.innerHTML = decHTML;
+
+            document.getElementById('up-avatar').innerHTML = renderAvatarInnerHTML(u, 'w-20 h-20 rounded-2xl text-4xl');
+            document.getElementById('up-name').innerHTML = `<span class="truncate">${escapeHTML(u.name)}</span>${renderUserInlineBadgesHTML(u)}`;
+            const online = isUserOnline(u.lastSeen);
+            document.getElementById('up-login').textContent = `@${u.login} · ${online ? t('online') : `${t('was_online')} ${formatLastSeen(u.lastSeen)}`}`;
+            document.getElementById('up-bio').textContent = u.bio || 'Привет! Я в Пульсе ⚡';
+
+            const chatBtn = document.getElementById('up-chat-btn');
+            const giftBtn = document.getElementById('up-gift-btn');
+            chatBtn.onclick = () => { closeUserProfileModal(); openDirectChatWithUser(u.id); };
+            giftBtn.onclick = () => { closeUserProfileModal(); openGiftShopModal(u.id); };
+
+            const gifts = Array.isArray(u.gifts) ? u.gifts : [];
+            document.getElementById('up-gifts-count').textContent = gifts.length;
+            const gGrid = document.getElementById('up-gifts-grid');
+            if (gifts.length === 0) {
+                gGrid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-4">${t('no_gifts_yet')}</p>`;
+            } else {
+                gGrid.innerHTML = gifts.map(item => {
+                    const g = GIFT_CATALOG.find(cat => cat.id === item.giftId) || GIFT_CATALOG[0];
+                    const tierInfo = UPGRADE_TIERS[item.tier || 0];
+                    return `
+                        <div class="p-2 rounded-2xl border-2 ${tierInfo.cls} bg-black/5 dark:bg-white/5 text-center">
+                            ${renderGiftVectorSVG(g, 'w-11 h-11')}
+                            <p class="text-[11px] font-bold truncate mt-1">${escapeHTML(g.name)}</p>
+                            <p class="text-[9px] text-slate-400">${tierInfo.nameRu}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('user-profile-modal').classList.remove('hidden');
+        };
+
+        window.closeUserProfileModal = function() {
+            document.getElementById('user-profile-modal').classList.add('hidden');
+        };
+
+        // =========================================================
+        // ЗАКРЫТЫЕ ГРУППЫ
+        // =========================================================
+        window.openCreateGroupModal = function() {
+            state.selectedGroupMemberIds = [];
+            document.getElementById('new-group-name').value = '';
+            document.getElementById('group-member-search').value = '';
+            renderGroupMemberPicker();
+            document.getElementById('create-group-modal').classList.remove('hidden');
+        };
+
+        window.closeCreateGroupModal = function() {
+            document.getElementById('create-group-modal').classList.add('hidden');
+        };
+
+        window.renderGroupMemberPicker = function() {
+            if (!state.currentUser) return;
+            const q = document.getElementById('group-member-search').value.trim().toLowerCase().replace(/^@+/, '');
+            const list = document.getElementById('group-member-picker-list');
+            const others = state.allUsers.filter(u =>
+                u.id !== state.currentUser.id &&
+                (!q || u.login.toLowerCase().includes(q) || u.name.toLowerCase().includes(q))
+            );
+            list.innerHTML = others.map(u => {
+                const selected = state.selectedGroupMemberIds.includes(u.id);
+                return `
+                    <div onclick="toggleGroupMemberSelection('${u.id}')" class="p-2 rounded-xl flex items-center justify-between cursor-pointer ${selected ? 'bg-accent-soft border border-accent' : 'bg-black/5 dark:bg-white/5'}">
+                        <span class="text-xs font-bold">${escapeHTML(u.name)} <span class="font-mono text-slate-400">@${escapeHTML(u.login)}</span></span>
+                        <span class="text-xs font-bold text-accent">${selected ? '✓ Выбран' : '+'}</span>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.toggleGroupMemberSelection = function(uid) {
+            if (state.selectedGroupMemberIds.includes(uid)) {
+                state.selectedGroupMemberIds = state.selectedGroupMemberIds.filter(id => id !== uid);
+            } else {
+                state.selectedGroupMemberIds.push(uid);
+            }
+            renderGroupMemberPicker();
+        };
+
+        window.submitCreateGroup = async function() {
+            if (!state.currentUser) return;
+            const name = document.getElementById('new-group-name').value.trim();
+            if (!name) { showToast('Введите название группы', 'error'); return; }
+
+            const gid = 'group_' + Date.now();
+            const participants = Array.from(new Set([state.currentUser.id, ...state.selectedGroupMemberIds]));
+            const groupObj = {
+                id: gid,
+                type: 'group',
+                name,
+                ownerId: state.currentUser.id,
+                participants,
+                emoji: '👥',
+                color: 'bg-accent',
+                createdAt: Date.now(),
+                lastMessageTime: Date.now(),
+                lastMessageText: ''
+            };
+            await setDoc(doc(db, 'chats', gid), groupObj);
+            closeCreateGroupModal();
+            openGroupChat(gid);
+            showToast(`Закрытая группа «${name}» создана!`, 'success');
+        };
+
+        window.openGroupInfoModal = function() {
+            const grp = state.activeGroupObj;
+            if (!grp) return;
+            document.getElementById('group-invite-input').value = '';
+            document.getElementById('group-invite-results').innerHTML = '';
+
+            const membersList = grp.participants || [];
+            document.getElementById('group-members-list').innerHTML = membersList.map(uid => {
+                const u = state.allUsers.find(item => item.id === uid);
+                if (!u) return '';
+                return `
+                    <div onclick="closeGroupInfoModal(); openUserProfileModal('${u.id}')" class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${renderAvatarInnerHTML(u, 'w-9 h-9 rounded-xl text-base')}
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold flex items-center gap-1 truncate">${escapeHTML(u.name)}${renderUserInlineBadgesHTML(u)}</p>
+                                <p class="text-[11px] font-mono text-slate-400">@${escapeHTML(u.login)}</p>
+                            </div>
+                        </div>
+                        ${u.id === grp.ownerId ? '<span class="text-[10px] font-bold text-accent px-2 py-0.5 rounded-lg bg-accent-soft">Создатель</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('group-info-modal').classList.remove('hidden');
+        };
+
+        window.closeGroupInfoModal = function() {
+            document.getElementById('group-info-modal').classList.add('hidden');
+        };
+
+        window.renderGroupInviteResults = function() {
+            const grp = state.activeGroupObj;
+            if (!grp) return;
+            const q = document.getElementById('group-invite-input').value.trim().toLowerCase().replace(/^@+/, '');
+            const box = document.getElementById('group-invite-results');
+            if (!q) { box.innerHTML = ''; return; }
+
+            const membersList = grp.participants || [];
+            const candidates = state.allUsers.filter(u =>
+                !membersList.includes(u.id) &&
+                (u.login.toLowerCase().includes(q) || u.name.toLowerCase().includes(q))
+            );
+            box.innerHTML = candidates.slice(0, 6).map(u => `
+                <div class="flex items-center justify-between p-1.5 rounded-xl bg-white dark:bg-slate-800">
+                    <span class="text-xs font-bold truncate">${escapeHTML(u.name)} (@${escapeHTML(u.login)})</span>
+                    <button type="button" onclick="inviteUserToActiveGroup('${u.id}')" class="px-2.5 py-1 rounded-lg bg-accent text-white text-[11px] font-bold">+ Добавить</button>
+                </div>
+            `).join('');
+        };
+
+        window.inviteUserToActiveGroup = async function(uid) {
+            const grp = state.activeGroupObj;
+            if (!grp) return;
+            await updateDoc(doc(db, 'chats', grp.id), { participants: arrayUnion(uid) });
+            showToast('Участник добавлен в группу!', 'success');
+            closeGroupInfoModal();
+        };
+
+        // =========================================================
+        // НАСТРОЙКИ ПРОФИЛЯ, ОФОРМЛЕНИЕ, АККАУНТЫ И УПРАВЛЕНИЕ
+        // =========================================================
+        window.openSettingsModal = function(tab = 'profile') {
+            const u = state.currentUser;
+            if (!u) return;
+
+            state.editEmoji = u.emoji || '🦊';
+            state.editColor = u.color || 'bg-indigo-500';
+            state.editPhotoBase64 = u.photoBase64 || null;
+            state.editCardColor = u.cardColor || '';
+            state.editBanner = u.banner || '';
+            state.editDecorations = Array.isArray(u.decorations) ? [...u.decorations] : [];
+            state.editNickGiftId = u.nickGiftId || '';
+
+            document.getElementById('edit-profile-name').value = u.name;
+            document.getElementById('edit-profile-bio').value = u.bio || '';
+            document.getElementById('settings-pulses-count').textContent = u.pulses ?? 250;
+            document.getElementById('edit-card-color-input').value = u.cardColor || '#6366f1';
+
+            document.getElementById('edit-avatar-preview').innerHTML = renderAvatarInnerHTML(u, 'w-16 h-16 rounded-2xl text-3xl');
+            document.getElementById('edit-emoji-picker').innerHTML = AVATAR_EMOJIS.map(em => `
+                <button type="button" onclick="state.editEmoji='${em}'; state.editPhotoBase64=null; updateEditAvatarPreview()" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 text-base">${em}</button>
+            `).join('');
+            document.getElementById('edit-color-picker').innerHTML = AVATAR_COLORS.map(c => `
+                <button type="button" onclick="state.editColor='${c}'; state.editPhotoBase64=null; updateEditAvatarPreview()" class="w-6 h-6 rounded-full ${c} border-2 border-white dark:border-slate-800"></button>
+            `).join('');
+
+            renderSettingsMyGifts();
+            renderDecorSettingsUI();
+            renderSettingsAccountsList();
+
+            const adminTabBtn = document.getElementById('stab-admin');
+            if (isUserAdmin(u)) {
+                adminTabBtn.classList.remove('hidden');
+                populateAdminSelectors();
+            } else {
+                adminTabBtn.classList.add('hidden');
+            }
+
+            switchSettingsTab(tab);
+            document.getElementById('settings-modal').classList.remove('hidden');
+        };
+
+        window.closeSettingsModal = function() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        };
+
+        window.updateEditAvatarPreview = function() {
+            document.getElementById('edit-avatar-preview').innerHTML = renderAvatarInnerHTML({
+                photoBase64: state.editPhotoBase64,
+                emoji: state.editEmoji,
+                color: state.editColor
+            }, 'w-16 h-16 rounded-2xl text-3xl');
+        };
+
+        window.clearEditPhoto = function() {
+            state.editPhotoBase64 = null;
+            updateEditAvatarPreview();
+        };
+
+        window.switchSettingsTab = function(tab) {
+            ['profile', 'decor', 'design', 'accounts', 'admin'].forEach(tName => {
+                const btn = document.getElementById(`stab-${tName}`);
+                const content = document.getElementById(`scontent-${tName}`);
+                if (!btn || !content) return;
+                const active = tName === tab;
+                content.classList.toggle('hidden', !active);
+                if (tName !== 'admin') {
+                    btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${active ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+                }
+            });
+        };
+
+        function renderSettingsMyGifts() {
+            const grid = document.getElementById('settings-my-gifts-grid');
+            const gifts = Array.isArray(state.currentUser?.gifts) ? state.currentUser.gifts : [];
+            if (gifts.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-3">${t('no_gifts_yet')}</p>`;
+                return;
+            }
+            grid.innerHTML = gifts.map((item, idx) => {
+                const g = GIFT_CATALOG.find(cat => cat.id === item.giftId) || GIFT_CATALOG[0];
+                const tier = item.tier || 0;
+                const tierInfo = UPGRADE_TIERS[tier];
+                return `
+                    <div class="p-2.5 rounded-2xl border-2 ${tierInfo.cls} bg-black/5 dark:bg-white/5 text-center">
+                        ${renderGiftVectorSVG(g, 'w-11 h-11')}
+                        <p class="text-[11px] font-extrabold truncate mt-1">${escapeHTML(g.name)}</p>
+                        <p class="text-[10px] text-slate-400 mb-1.5">${tierInfo.nameRu}</p>
+                        ${tier < 4 ? `<button type="button" onclick="openUpgradeModal(${idx})" class="w-full py-1 rounded-xl bg-accent text-white text-[10px] font-bold">⚡ Апгрейд</button>` : '<span class="text-[10px] font-bold text-amber-500">MAX</span>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDecorSettingsUI() {
+            document.getElementById('banner-presets-grid').innerHTML = BANNER_PRESETS.map(b => `
+                <button type="button" onclick="state.editBanner='${b.id}'; showToast('Баннер выбран', 'info')" style="background:${b.css}" class="h-12 rounded-2xl text-white text-[11px] font-extrabold shadow-sm flex items-center justify-center">
+                    ${b.label}
+                </button>
+            `).join('');
+
+            document.getElementById('decorations-picker-grid').innerHTML = PROFILE_DECORATIONS.map(d => {
+                const active = state.editDecorations.includes(d.id);
+                return `
+                    <button type="button" onclick="toggleEditDecoration('${d.id}')" class="p-2.5 rounded-2xl border text-left text-xs font-bold transition ${active ? 'border-accent bg-accent-soft text-accent' : 'border-transparent bg-black/5 dark:bg-white/5'}">
+                        ${d.name}
+                    </button>
+                `;
+            }).join('');
+
+            const ownedGifts = Array.isArray(state.currentUser?.gifts) ? state.currentUser.gifts : [];
+            const uniqueIds = Array.from(new Set(ownedGifts.map(g => g.giftId)));
+            const sel = document.getElementById('edit-nick-gift-select');
+            sel.innerHTML = `<option value="">Без значка в нике</option>` +
+                uniqueIds.map(gid => {
+                    const g = GIFT_CATALOG.find(item => item.id === gid);
+                    return g ? `<option value="${g.id}">${g.icon} ${escapeHTML(g.name)}</option>` : '';
+                }).join('');
+            sel.value = state.editNickGiftId || '';
+        }
+
+        window.toggleEditDecoration = function(decId) {
+            if (state.editDecorations.includes(decId)) {
+                state.editDecorations = state.editDecorations.filter(id => id !== decId);
+            } else {
+                state.editDecorations.push(decId);
+            }
+            renderDecorSettingsUI();
+        };
+
+        window.handleBannerUpload = async function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            state.editBanner = await compressImageFile(file, 480, 0.78);
+            showToast('Свой баннер загружен! Нажмите «Применить оформление»', 'success');
+        };
+
+        window.claimBonusPulses = async function() {
+            if (!state.currentUser) return;
+            await updateDoc(doc(db, 'users', state.currentUser.id), { pulses: increment(50) });
+            document.getElementById('settings-pulses-count').textContent = (state.currentUser.pulses ?? 250) + 50;
+            playTone(760, 0.12, 'sine', 0.08);
+            showToast('Начислено +50 ⚡ Пульсов!', 'success');
+        };
+
+        window.saveProfileChanges = async function() {
+            if (!state.currentUser) return;
+            const newName = document.getElementById('edit-profile-name').value.trim();
+            const newBio = document.getElementById('edit-profile-bio').value.trim();
+            if (!newName) { showToast('Имя не может быть пустым', 'error'); return; }
+
+            try {
+                await updateDoc(doc(db, 'users', state.currentUser.id), {
+                    name: newName,
+                    bio: newBio,
+                    emoji: state.editEmoji,
+                    color: state.editColor,
+                    photoBase64: state.editPhotoBase64 || null,
+                    cardColor: state.editCardColor || '',
+                    banner: state.editBanner || '',
+                    decorations: state.editDecorations,
+                    nickGiftId: state.editNickGiftId || ''
+                });
+                closeSettingsModal();
+                showToast('Настройки профиля сохранены!', 'success');
+            } catch (err) {
+                showToast('Ошибка сохранения профиля', 'error');
+            }
+        };
+
+        function renderSettingsAccountsList() {
+            const accounts = Object.values(getSavedAccountsMap());
+            document.getElementById('settings-accounts-list').innerHTML = accounts.map(acc => {
+                const isCurrent = state.currentUser && acc.id === state.currentUser.id;
+                return `
+                    <div class="p-2.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${renderAvatarInnerHTML(acc, 'w-10 h-10 rounded-xl text-lg')}
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold truncate">${escapeHTML(acc.name)}</p>
+                                <p class="text-[11px] font-mono text-slate-400">@${escapeHTML(acc.login)}</p>
+                            </div>
+                        </div>
+                        ${isCurrent
+                            ? '<span class="text-[11px] font-bold text-emerald-500 px-2.5 py-1 rounded-xl bg-emerald-500/15">Активен</span>'
+                            : `<button type="button" onclick="closeSettingsModal(); quickLoginSavedAccount('${acc.id}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold">Войти</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Функции панели управления для @son42
+        function populateAdminSelectors() {
+            const userSel = document.getElementById('admin-target-user');
+            userSel.innerHTML = state.allUsers.map(u => `<option value="${u.id}">${escapeHTML(u.name)} (@${escapeHTML(u.login)})</option>`).join('');
+
+            document.getElementById('admin-gift-select').innerHTML = GIFT_CATALOG.map(g => `<option value="${g.id}">${g.icon} ${escapeHTML(g.name)}</option>`).join('');
+            document.getElementById('admin-decor-select').innerHTML = PROFILE_DECORATIONS.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+            syncAdminTargetState();
+        }
+
+        window.syncAdminTargetState = function() {
+            const uid = document.getElementById('admin-target-user').value;
+            const target = state.allUsers.find(u => u.id === uid);
+            if (!target) return;
+            document.getElementById('admin-ban-btn').textContent = target.banned ? 'Разбанить' : 'Забанить';
+            document.getElementById('admin-verify-btn').textContent = target.verified ? 'Снять галочку' : 'Выдать галочку ✓';
+        };
+
+        window.adminToggleBan = async function() {
+            if (!isUserAdmin(state.currentUser)) return;
+            const uid = document.getElementById('admin-target-user').value;
+            const target = state.allUsers.find(u => u.id === uid);
+            if (!target || isUserAdmin(target)) return;
+            await updateDoc(doc(db, 'users', uid), { banned: !target.banned });
+            syncAdminTargetState();
+            showToast(target.banned ? 'Пользователь разблокирован' : 'Пользователь заблокирован', 'success');
+        };
+
+        window.adminToggleVerify = async function() {
+            if (!isUserAdmin(state.currentUser)) return;
+            const uid = document.getElementById('admin-target-user').value;
+            const target = state.allUsers.find(u => u.id === uid);
+            if (!target) return;
+            await updateDoc(doc(db, 'users', uid), { verified: !target.verified });
+            syncAdminTargetState();
+            showToast('Статус галочки обновлён', 'success');
+        };
+
+        window.adminModifyPulses = async function(mode) {
+            if (!isUserAdmin(state.currentUser)) return;
+            const uid = document.getElementById('admin-target-user').value;
+            const val = parseInt(document.getElementById('admin-pulses-amount').value, 10) || 0;
+            await updateDoc(doc(db, 'users', uid), { pulses: mode === 'add' ? increment(val) : val });
+            showToast('Баланс Пульсов обновлён!', 'success');
+        };
+
+        window.adminGrantGift = async function() {
+            if (!isUserAdmin(state.currentUser)) return;
+            const uid = document.getElementById('admin-target-user').value;
+            const giftId = document.getElementById('admin-gift-select').value;
+            const tier = parseInt(document.getElementById('admin-gift-tier').value, 10) || 0;
+            await updateDoc(doc(db, 'users', uid), {
+                gifts: arrayUnion({
+                    instanceId: 'g_adm_' + Date.now(),
+                    giftId,
+                    tier,
+                    fromId: state.currentUser.id,
+                    fromName: state.currentUser.name,
+                    receivedAt: Date.now()
+                })
+            });
+            showToast('Подарок выдан!', 'success');
+        };
+
+        window.adminGrantDecoration = async function() {
+            if (!isUserAdmin(state.currentUser)) return;
+            const uid = document.getElementById('admin-target-user').value;
+            const decId = document.getElementById('admin-decor-select').value;
+            await updateDoc(doc(db, 'users', uid), { decorations: arrayUnion(decId) });
+            showToast('Украшение профиля выдано!', 'success');
+        };
+
+        // =========================================================
+        // ЗАПУСК ПРИЛОЖЕНИЯ
+        // =========================================================
+        loadPreferences();
+        loadStickerPacksFromStorage();
+        initAuthPickers();
+        renderSavedAccountsOnAuthScreen();
+        startRealtimeListeners();
+    </script>
+</body>
+</html>

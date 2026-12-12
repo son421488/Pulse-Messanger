@@ -514,21 +514,21 @@
                         <div id="edit-color-picker" class="flex flex-wrap gap-2"></div>
                     </div>
 
-                    <!-- Баланс Пульсов и бонус -->
+                    <!-- Баланс Пульсов и ежедневные задания -->
                     <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="your_balance">Ваш баланс</p>
                             <p class="text-lg font-extrabold text-amber-600 dark:text-amber-400"><span id="settings-pulses-count">250</span> ⚡ <span class="text-xs font-semibold" data-i18n="pulses_unit">Пульсов</span></p>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="claimBonusPulses()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">+50 ⚡</button>
+                            <button type="button" onclick="openDailyQuestsModal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">📋 Задания</button>
                             <button type="button" onclick="closeSettingsModal(); openGiftShopModal(null)" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="buy_gifts_btn">Магазин</button>
                         </div>
                     </div>
 
                     <!-- Витрина моих подарков -->
                     <div>
-                        <p class="text-xs font-bold mb-2" data-i18n="my_gifts_showcase">Мои подарки (можно улучшить или поставить в ник)</p>
+                        <p class="text-xs font-bold mb-2" data-i18n="my_gifts_showcase">Мои подарки (можно улучшить, продать по курсу или поставить в ник)</p>
                         <div id="settings-my-gifts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
                     </div>
 
@@ -792,10 +792,24 @@
         <img id="lightbox-img" src="" alt="Preview" class="max-w-full max-h-[90dvh] rounded-2xl shadow-2xl">
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: ЕЖЕДНЕВНЫЕ ЗАДАНИЯ -->
+    <div id="daily-quests-modal" class="hidden fixed inset-0 z-[85] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="surface-panel rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 safe-bottom">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold">📋 Ежедневные задания</h3>
+                    <p class="text-[11px] text-slate-400">Выполняйте задания каждый день и получайте Пульсы ⚡</p>
+                </div>
+                <button type="button" onclick="closeDailyQuestsModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+            <div id="daily-quests-list" class="space-y-2.5 max-h-[60dvh] overflow-y-auto"></div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
         import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-        import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, onSnapshot, arrayUnion, increment, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+        import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, onSnapshot, arrayUnion, increment, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
         // Конфигурация Firebase проекта pulse-messanger-f77a5
         const firebaseConfig = {
@@ -1104,6 +1118,8 @@
             upgradeTargetGiftIndex: -1,
             upgradeChance: 55,
             isSpinning: false,
+
+            dailyQuestsState: null,
 
             voiceRecorder: null,
             voiceChunks: [],
@@ -2374,13 +2390,19 @@
                         ? 'bg-accent text-white rounded-3xl rounded-br-md px-3.5 py-2.5 shadow-sm'
                         : 'surface-panel rounded-3xl rounded-bl-md px-3.5 py-2.5';
 
+                const canDeleteForAll = isMine || isUserAdmin(state.currentUser);
+                const deleteBtnHTML = canDeleteForAll
+                    ? `<button type="button" onclick="deleteMessageForEveryone('${m.id}')" class="ml-1.5 opacity-70 hover:opacity-100 text-[10px] underline" title="Удалить у всех">🗑️</button>`
+                    : '';
+
                 return `
-                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'} group">
                         <div class="max-w-[84%] sm:max-w-[70%] ${bubbleClass}">
                             ${senderTitle}
                             ${bodyHTML}
-                            <div class="text-[10px] mt-1 text-right ${isMine && m.type !== 'sticker' && m.type !== 'circle' ? 'text-white/75' : 'text-slate-400'}">
-                                ${time} ${isMine ? '✓✓' : ''}
+                            <div class="text-[10px] mt-1 flex items-center justify-end gap-1 ${isMine && m.type !== 'sticker' && m.type !== 'circle' ? 'text-white/75' : 'text-slate-400'}">
+                                <span>${time} ${isMine ? '✓✓' : ''}</span>
+                                ${deleteBtnHTML}
                             </div>
                         </div>
                     </div>
@@ -2389,6 +2411,23 @@
 
             container.scrollTop = container.scrollHeight;
         }
+
+        window.deleteMessageForEveryone = async function(messageId) {
+            if (!state.currentUser || !state.activeChatId || !messageId) return;
+            try {
+                await deleteDoc(doc(db, 'chats', state.activeChatId, 'messages', messageId));
+                const remaining = state.activeChatMessages.filter(msg => msg.id !== messageId);
+                const lastRem = remaining[remaining.length - 1];
+                await updateDoc(doc(db, 'chats', state.activeChatId), {
+                    lastMessageText: lastRem ? getPreviewTextForPayload(lastRem) : 'Сообщение удалено',
+                    lastMessageTime: lastRem ? (lastRem.createdAt || Date.now()) : Date.now()
+                }).catch(() => {});
+                playTone(320, 0.08, 'sine', 0.05);
+                showToast('Сообщение удалено у всех', 'info');
+            } catch (e) {
+                showToast('Не удалось удалить сообщение', 'error');
+            }
+        };
 
         function getPreviewTextForPayload(payload) {
             if (payload.type === 'voice') return t('voice_msg_label');
@@ -2426,6 +2465,10 @@
                 createdAt: now,
                 ...payload
             });
+            trackDailyQuestProgress('messages_sent', 1);
+            if (payload.type === 'voice' || payload.type === 'circle' || payload.type === 'photo' || payload.type === 'sticker') {
+                trackDailyQuestProgress('media_sent', 1);
+            }
             playTone(520, 0.06, 'sine', 0.05);
         }
 
@@ -2482,295 +2525,26 @@
         };
 
         // =========================================================
-        // МЕДИА: ФОТО, ВИДЕО, ГОЛОСОВЫЕ И ВИДЕОКРУЖКИ
-        // =========================================================
-        window.handleMediaAttachment = async function(event) {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (!file) return;
-
-            if (file.type.startsWith('image/')) {
-                const compressed = await compressImageFile(file, 720, 0.78);
-                await sendMessagePayload({ type: 'photo', mediaUrl: compressed });
-            } else if (file.type.startsWith('video/')) {
-                if (file.size > 750 * 1024) {
-                    showToast('Видео должно быть до 750 КБ для мгновенной отправки в облако', 'error');
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = async (ev) => {
-                    await sendMessagePayload({ type: 'video', mediaUrl: ev.target.result });
-                };
-                reader.readAsDataURL(file);
-            }
-        };
-
-        window.startVoiceRecording = async function() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                state.voiceChunks = [];
-                state.voiceRecorder = new MediaRecorder(stream);
-                state.voiceRecorder.ondataavailable = e => { if (e.data.size > 0) state.voiceChunks.push(e.data); };
-                state.voiceRecorder.start();
-
-                state.voiceSeconds = 0;
-                document.getElementById('voice-timer').textContent = '00:00';
-                document.getElementById('voice-recording-bar').classList.remove('hidden');
-                clearInterval(state.voiceTimerInt);
-                state.voiceTimerInt = setInterval(() => {
-                    state.voiceSeconds++;
-                    const m = String(Math.floor(state.voiceSeconds / 60)).padStart(2, '0');
-                    const s = String(state.voiceSeconds % 60).padStart(2, '0');
-                    document.getElementById('voice-timer').textContent = `${m}:${s}`;
-                }, 1000);
-            } catch (e) {
-                showToast('Нет доступа к микрофону', 'error');
-            }
-        };
-
-        window.cancelVoiceRecording = function() {
-            clearInterval(state.voiceTimerInt);
-            if (state.voiceRecorder) {
-                state.voiceRecorder.stream.getTracks().forEach(tr => tr.stop());
-                state.voiceRecorder = null;
-            }
-            document.getElementById('voice-recording-bar').classList.add('hidden');
-        };
-
-        window.finishAndSendVoice = function() {
-            if (!state.voiceRecorder) return;
-            clearInterval(state.voiceTimerInt);
-            const rec = state.voiceRecorder;
-            rec.onstop = () => {
-                const blob = new Blob(state.voiceChunks, { type: 'audio/webm' });
-                const reader = new FileReader();
-                reader.onload = async (ev) => {
-                    await sendMessagePayload({ type: 'voice', mediaUrl: ev.target.result });
-                };
-                reader.readAsDataURL(blob);
-                rec.stream.getTracks().forEach(tr => tr.stop());
-            };
-            rec.stop();
-            state.voiceRecorder = null;
-            document.getElementById('voice-recording-bar').classList.add('hidden');
-        };
-
-        window.openCircleRecorderModal = async function() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 280, height: 280 }, audio: true });
-                state.circleStream = stream;
-                const videoEl = document.getElementById('circle-preview-video');
-                videoEl.srcObject = stream;
-
-                state.circleChunks = [];
-                state.circleRecorder = new MediaRecorder(stream);
-                state.circleRecorder.ondataavailable = e => { if (e.data.size > 0) state.circleChunks.push(e.data); };
-                state.circleRecorder.start();
-
-                state.circleSeconds = 0;
-                document.getElementById('circle-timer').textContent = '00:00 / 00:15';
-                document.getElementById('circle-recorder-modal').classList.remove('hidden');
-
-                clearInterval(state.circleTimerInt);
-                state.circleTimerInt = setInterval(() => {
-                    state.circleSeconds++;
-                    const s = String(state.circleSeconds).padStart(2, '0');
-                    document.getElementById('circle-timer').textContent = `00:${s} / 00:15`;
-                    if (state.circleSeconds >= 15) finishAndSendCircle();
-                }, 1000);
-            } catch (e) {
-                showToast('Нет доступа к камере или микрофону', 'error');
-            }
-        };
-
-        window.closeCircleRecorderModal = function() {
-            clearInterval(state.circleTimerInt);
-            if (state.circleStream) {
-                state.circleStream.getTracks().forEach(tr => tr.stop());
-                state.circleStream = null;
-            }
-            state.circleRecorder = null;
-            document.getElementById('circle-recorder-modal').classList.add('hidden');
-        };
-
-        window.finishAndSendCircle = function() {
-            if (!state.circleRecorder) return;
-            clearInterval(state.circleTimerInt);
-            const rec = state.circleRecorder;
-            const stream = state.circleStream;
-            rec.onstop = () => {
-                const blob = new Blob(state.circleChunks, { type: 'video/webm' });
-                const reader = new FileReader();
-                reader.onload = async (ev) => {
-                    await sendMessagePayload({ type: 'circle', mediaUrl: ev.target.result });
-                };
-                reader.readAsDataURL(blob);
-                if (stream) stream.getTracks().forEach(tr => tr.stop());
-            };
-            rec.stop();
-            state.circleRecorder = null;
-            state.circleStream = null;
-            document.getElementById('circle-recorder-modal').classList.add('hidden');
-        };
-
-        // =========================================================
-        // ЭМОДЗИ И КОНСТРУКТОР СТИКЕРПАКОВ
-        // =========================================================
-        window.toggleEmojiDrawer = function(force) {
-            const drawer = document.getElementById('emoji-sticker-drawer');
-            const show = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
-            drawer.classList.toggle('hidden', !show);
-            if (show) renderEmojiDrawer();
-        };
-
-        window.switchDrawerTab = function(tab) {
-            const isEm = tab === 'emojis';
-            document.getElementById('drawer-emojis-content').classList.toggle('hidden', !isEm);
-            document.getElementById('drawer-stickers-content').classList.toggle('hidden', isEm);
-            document.getElementById('drawer-tab-emojis').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${isEm ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
-            document.getElementById('drawer-tab-stickers').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${!isEm ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
-            if (!isEm) renderStickerPacksDrawer();
-        };
-
-        function renderEmojiDrawer() {
-            const cats = [
-                { id: 'smileys', label: '😀 Смайлы' },
-                { id: 'gestures', label: '👍 Жесты' },
-                { id: 'animals', label: '🦭 Животные' },
-                { id: 'food', label: '🍕 Еда' },
-                { id: 'objects', label: '⚡ Предметы' }
-            ];
-            document.getElementById('emoji-categories-bar').innerHTML = cats.map(c => `
-                <button type="button" onclick="selectEmojiCat('${c.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeEmojiCategory === c.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${c.label}</button>
-            `).join('');
-
-            const list = EMOJI_CATEGORIES[state.activeEmojiCategory] || EMOJI_CATEGORIES.smileys;
-            document.getElementById('emoji-grid').innerHTML = list.map(em => `
-                <button type="button" onclick="insertEmoji('${em}')" class="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition">${em}</button>
-            `).join('');
-        }
-
-        window.selectEmojiCat = function(id) {
-            state.activeEmojiCategory = id;
-            renderEmojiDrawer();
-        };
-
-        window.insertEmoji = function(em) {
-            const inp = document.getElementById('message-input');
-            inp.value += em;
-            inp.focus();
-        };
-
-        function renderStickerPacksDrawer() {
-            const tabsBox = document.getElementById('sticker-packs-tabs');
-            const grid = document.getElementById('sticker-grid');
-
-            if (state.stickerPacks.length === 0) {
-                tabsBox.innerHTML = '';
-                grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-6">У вас пока нет стикерпаков. Нажмите «+ Создать пак»!</p>`;
-                return;
-            }
-
-            if (!state.activeStickerPackId || !state.stickerPacks.some(p => p.id === state.activeStickerPackId)) {
-                state.activeStickerPackId = state.stickerPacks[0].id;
-            }
-
-            tabsBox.innerHTML = state.stickerPacks.map(p => `
-                <button type="button" onclick="selectStickerPack('${p.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeStickerPackId === p.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${escapeHTML(p.title)}</button>
-            `).join('');
-
-            const activePack = state.stickerPacks.find(p => p.id === state.activeStickerPackId);
-            grid.innerHTML = (activePack?.stickers || []).map((src, idx) => `
-                <button type="button" onclick="sendStickerFromPack(${idx})" class="p-1.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition">
-                    <img src="${src}" class="w-16 h-16 object-contain mx-auto">
-                </button>
-            `).join('');
-        }
-
-        window.selectStickerPack = function(id) {
-            state.activeStickerPackId = id;
-            renderStickerPacksDrawer();
-        };
-
-        window.sendStickerFromPack = async function(idx) {
-            const pack = state.stickerPacks.find(p => p.id === state.activeStickerPackId);
-            if (!pack || !pack.stickers[idx]) return;
-            toggleEmojiDrawer(false);
-            await sendMessagePayload({
-                type: 'sticker',
-                mediaUrl: pack.stickers[idx],
-                packObj: pack
-            });
-        };
-
-        window.saveSharedStickerPack = function(packObj) {
-            if (!packObj || !packObj.id) return;
-            if (state.stickerPacks.some(p => p.id === packObj.id)) {
-                showToast('Этот стикерпак уже есть у вас', 'info');
-                return;
-            }
-            state.stickerPacks.push(packObj);
-            state.activeStickerPackId = packObj.id;
-            saveStickerPacksToStorage();
-            if (state.currentUser) {
-                updateDoc(doc(db, 'users', state.currentUser.id), { stickerPacks: arrayUnion(packObj) }).catch(() => {});
-            }
-            showToast(`Стикерпак «${packObj.title}» добавлен!`, 'success');
-        };
-
-        window.openStickerCreatorModal = function() {
-            state.draftStickers = [];
-            document.getElementById('new-pack-title').value = '';
-            document.getElementById('draft-stickers-preview').innerHTML = '';
-            document.getElementById('sticker-creator-modal').classList.remove('hidden');
-        };
-
-        window.closeStickerCreatorModal = function() {
-            document.getElementById('sticker-creator-modal').classList.add('hidden');
-        };
-
-        window.handleStickerImagesUpload = async function(event) {
-            const files = Array.from(event.target.files || []).slice(0, 12 - state.draftStickers.length);
-            for (const f of files) {
-                const compressed = await compressImageFile(f, 180, 0.8);
-                state.draftStickers.push(compressed);
-            }
-            document.getElementById('draft-stickers-preview').innerHTML = state.draftStickers.map(src => `
-                <img src="${src}" class="w-16 h-16 object-contain rounded-xl bg-white/50 dark:bg-slate-800 p-1 mx-auto">
-            `).join('');
-        };
-
-        window.saveNewStickerPack = function() {
-            const title = document.getElementById('new-pack-title').value.trim();
-            if (!title) { showToast('Введите название стикерпака', 'error'); return; }
-            if (state.draftStickers.length === 0) { showToast('Добавьте хотя бы одну картинку', 'error'); return; }
-
-            const newPack = {
-                id: 'pack_' + Date.now(),
-                title,
-                stickers: [...state.draftStickers]
-            };
-            state.stickerPacks.push(newPack);
-            state.activeStickerPackId = newPack.id;
-            saveStickerPacksToStorage();
-            if (state.currentUser) {
-                updateDoc(doc(db, 'users', state.currentUser.id), { stickerPacks: arrayUnion(newPack) }).catch(() => {});
-            }
-            closeStickerCreatorModal();
-            renderStickerPacksDrawer();
-            showToast('Стикерпак создан!', 'success');
-        };
-
-        // =========================================================
-        // МАГАЗИН ВЕКТОРНЫХ ПОДАРКОВ И РУЛЕТКА УЛУЧШЕНИЯ
+        // МАГАЗИН ВЕКТОРНЫХ ПОДАРКОВ, БИРЖЕВОЙ КУРС И РУЛЕТКА УЛУЧШЕНИЯ
         // =========================================================
         function getDynamicGiftPrice(giftObj) {
             const stat = state.giftMarketStats[giftObj.id];
-            if (!stat || !stat.demandScore) return giftObj.basePrice;
+            if (!stat) return giftObj.basePrice;
             const elapsedMins = Math.max(0, (Date.now() - (stat.updatedAt || Date.now())) / 60000);
-            const cooledDemand = Math.max(0, stat.demandScore - Math.floor(elapsedMins / 3));
-            const multiplier = 1 + (cooledDemand * 0.08);
-            return Math.max(giftObj.basePrice, Math.round(giftObj.basePrice * multiplier));
+            const rawScore = stat.demandScore || 0;
+            // Плавное возвращение к равновесию со временем
+            const decayedScore = rawScore > 0
+                ? Math.max(0, rawScore - Math.floor(elapsedMins / 4))
+                : Math.min(0, rawScore + Math.floor(elapsedMins / 4));
+            const multiplier = 1 + (decayedScore * 0.08);
+            // Курс может падать до 35% от базовой цены при массовых распродажах и расти без потолка при покупках
+            return Math.max(Math.max(1, Math.round(giftObj.basePrice * 0.35)), Math.round(giftObj.basePrice * multiplier));
+        }
+
+        function getGiftSellPrice(giftObj, tier = 0) {
+            const marketPrice = getDynamicGiftPrice(giftObj);
+            const tierBonus = 1 + (tier * 0.35);
+            return Math.max(1, Math.round(marketPrice * tierBonus));
         }
 
         window.openGiftShopModal = function(preselectUid) {
@@ -2819,7 +2593,10 @@
 
             grid.innerHTML = items.map(g => {
                 const price = getDynamicGiftPrice(g);
-                const growthPct = Math.round(((price - g.basePrice) / g.basePrice) * 100);
+                const diffPct = Math.round(((price - g.basePrice) / g.basePrice) * 100);
+                let trendHTML = '';
+                if (diffPct > 0) trendHTML = `<span class="text-[10px] text-emerald-500">📈 +${diffPct}%</span>`;
+                else if (diffPct < 0) trendHTML = `<span class="text-[10px] text-rose-500">📉 ${diffPct}%</span>`;
                 return `
                     <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent hover:border-accent flex flex-col justify-between text-center transition">
                         <div>
@@ -2827,7 +2604,7 @@
                             <p class="text-xs font-extrabold mt-2 truncate">${escapeHTML(g.name)}</p>
                             <p class="text-xs font-black text-amber-600 dark:text-amber-400 mt-0.5">
                                 ${price} ⚡
-                                ${growthPct > 0 ? `<span class="text-[10px] text-emerald-500">📈 +${growthPct}%</span>` : ''}
+                                ${trendHTML}
                             </p>
                         </div>
                         <button type="button" onclick="buyAndSendGift('${g.id}')" class="mt-2.5 w-full py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm hover:opacity-90">Купить</button>
@@ -2868,9 +2645,12 @@
 
                 const prevStat = state.giftMarketStats[g.id] || { demandScore: 0, updatedAt: Date.now() };
                 const elapsedMins = Math.max(0, (Date.now() - (prevStat.updatedAt || Date.now())) / 60000);
-                const cooled = Math.max(0, (prevStat.demandScore || 0) - Math.floor(elapsedMins / 3));
-                const nextDemand = cooled + 1;
-                const nextPrice = Math.max(g.basePrice, Math.round(g.basePrice * (1 + nextDemand * 0.08)));
+                const prevScore = prevStat.demandScore || 0;
+                const decayed = prevScore > 0
+                    ? Math.max(0, prevScore - Math.floor(elapsedMins / 4))
+                    : Math.min(0, prevScore + Math.floor(elapsedMins / 4));
+                const nextDemand = decayed + 1;
+                const nextPrice = Math.max(Math.max(1, Math.round(g.basePrice * 0.35)), Math.round(g.basePrice * (1 + nextDemand * 0.08)));
 
                 await setDoc(doc(db, 'market', 'prices'), {
                     [g.id]: { currentPrice: nextPrice, demandScore: nextDemand, updatedAt: Date.now() }
@@ -2899,11 +2679,62 @@
                     });
                 }
 
+                trackDailyQuestProgress('gifts_bought', 1);
                 closeGiftShopModal();
                 playTone(880, 0.14, 'triangle', 0.1);
                 showToast(recipient.id === state.currentUser.id ? `Вы купили себе ${g.name}!` : `Подарок «${g.name}» отправлен!`, 'success');
             } catch (err) {
                 showToast('Ошибка покупки подарка', 'error');
+            }
+        };
+
+        // Продажа подарка по текущему рыночному курсу с падением цены
+        window.sellOwnedGift = async function(giftIdx) {
+            if (!state.currentUser || !Array.isArray(state.currentUser.gifts)) return;
+            const owned = state.currentUser.gifts[giftIdx];
+            if (!owned) return;
+
+            const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
+            const tier = owned.tier || 0;
+            const sellPrice = getGiftSellPrice(g, tier);
+
+            try {
+                const updatedGifts = state.currentUser.gifts.filter((_, idx) => idx !== giftIdx);
+                const patch = {
+                    gifts: updatedGifts,
+                    pulses: increment(sellPrice)
+                };
+                // Если проданный подарок стоял в нике и больше таких подарков нет — снимаем значок
+                if (state.currentUser.nickGiftId === g.id && !updatedGifts.some(item => item.giftId === g.id)) {
+                    patch.nickGiftId = '';
+                    state.currentUser.nickGiftId = '';
+                }
+
+                await updateDoc(doc(db, 'users', state.currentUser.id), patch);
+                state.currentUser.gifts = updatedGifts;
+
+                // Снижаем рыночный курс подарка при продаже (как на бирже)
+                const prevStat = state.giftMarketStats[g.id] || { demandScore: 0, updatedAt: Date.now() };
+                const elapsedMins = Math.max(0, (Date.now() - (prevStat.updatedAt || Date.now())) / 60000);
+                const prevScore = prevStat.demandScore || 0;
+                const decayed = prevScore > 0
+                    ? Math.max(0, prevScore - Math.floor(elapsedMins / 4))
+                    : Math.min(0, prevScore + Math.floor(elapsedMins / 4));
+                const nextDemand = Math.max(-8, decayed - 1.25);
+                const nextPrice = Math.max(Math.max(1, Math.round(g.basePrice * 0.35)), Math.round(g.basePrice * (1 + nextDemand * 0.08)));
+
+                await setDoc(doc(db, 'market', 'prices'), {
+                    [g.id]: { currentPrice: nextPrice, demandScore: nextDemand, updatedAt: Date.now() }
+                }, { merge: true });
+
+                document.getElementById('settings-pulses-count').textContent = (state.currentUser.pulses ?? 0) + sellPrice;
+                renderSettingsMyGifts();
+                renderDecorSettingsUI();
+                updateSidebarProfileUI();
+                playTone(620, 0.14, 'sine', 0.09);
+                showToast(`Продано: «${g.name}» за +${sellPrice} ⚡ (курс снизился)`, 'success');
+            } catch (e) {
+                showToast('Ошибка продажи подарка', 'error');
             }
         };
 
@@ -3316,6 +3147,7 @@
                 const tier = item.tier || 0;
                 const tierInfo = UPGRADE_TIERS[tier];
                 const isEquipped = state.currentUser?.nickGiftId === g.id;
+                const sellValue = getGiftSellPrice(g, tier);
                 return `
                     <div class="p-2.5 rounded-2xl border-2 ${tierInfo.cls} bg-black/5 dark:bg-white/5 text-center flex flex-col justify-between">
                         <div>
@@ -3326,6 +3158,7 @@
                         <div class="space-y-1">
                             ${tier < 4 ? `<button type="button" onclick="openUpgradeModal(${idx})" class="w-full py-1.5 rounded-xl bg-accent text-white text-[10px] font-bold">⚡ Апгрейд</button>` : '<span class="block text-[10px] font-bold text-amber-500">MAX</span>'}
                             <button type="button" onclick="equipGiftInNick('${g.id}')" class="w-full py-1.5 rounded-xl text-[10px] font-bold ${isEquipped ? 'bg-emerald-500 text-white' : 'bg-black/10 dark:bg-white/10'}">${isEquipped ? '✓ В нике' : 'В ник'}</button>
+                            <button type="button" onclick="sellOwnedGift(${idx})" class="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold">💰 Продать (${sellValue} ⚡)</button>
                         </div>
                     </div>
                 `;
@@ -3375,12 +3208,110 @@
             showToast('Свой баннер загружен! Нажмите «Применить оформление»', 'success');
         };
 
-        window.claimBonusPulses = async function() {
+        // =========================================================
+        // ЕЖЕДНЕВНЫЕ ЗАДАНИЯ ВМЕСТО КНОПКИ БОНУСА
+        // =========================================================
+        const DAILY_QUEST_DEFS = [
+            { id: 'daily_login', key: 'login_days', title: 'Ежедневный вход в Пульс', desc: 'Зайдите в мессенджер сегодня', target: 1, reward: 30 },
+            { id: 'send_10_msgs', key: 'messages_sent', title: 'Активный собеседник', desc: 'Отправьте 10 сообщений в чаты или Избранное', target: 10, reward: 65 },
+            { id: 'send_3_media', key: 'media_sent', title: 'Медиа-мастер', desc: 'Отправьте 3 фото, голосовых, кружка или стикера', target: 3, reward: 50 },
+            { id: 'buy_1_gift', key: 'gifts_bought', title: 'Коллекционер рынка', desc: 'Купите 1 подарок в магазине (себе или другу)', target: 1, reward: 80 }
+        ];
+
+        function getTodayDateKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDailyQuestProgressObj() {
+            if (!state.currentUser) return { date: getTodayDateKey(), counters: { login_days: 1 }, claimed: [] };
+            const today = getTodayDateKey();
+            const saved = state.currentUser.dailyQuests;
+            if (!saved || saved.date !== today) {
+                return { date: today, counters: { login_days: 1, messages_sent: 0, media_sent: 0, gifts_bought: 0 }, claimed: [] };
+            }
+            return {
+                date: today,
+                counters: { login_days: 1, ...(saved.counters || {}) },
+                claimed: Array.isArray(saved.claimed) ? saved.claimed : []
+            };
+        }
+
+        async function trackDailyQuestProgress(counterKey, amount = 1) {
             if (!state.currentUser) return;
-            await updateDoc(doc(db, 'users', state.currentUser.id), { pulses: increment(50) });
-            document.getElementById('settings-pulses-count').textContent = (state.currentUser.pulses ?? 250) + 50;
-            playTone(760, 0.12, 'sine', 0.08);
-            showToast('Начислено +50 ⚡ Пульсов!', 'success');
+            const dq = getDailyQuestProgressObj();
+            dq.counters[counterKey] = (dq.counters[counterKey] || 0) + amount;
+            state.currentUser.dailyQuests = dq;
+            await updateDoc(doc(db, 'users', state.currentUser.id), { dailyQuests: dq }).catch(() => {});
+        }
+
+        window.openDailyQuestsModal = function() {
+            if (!state.currentUser) return;
+            renderDailyQuestsList();
+            document.getElementById('daily-quests-modal').classList.remove('hidden');
+        };
+
+        window.closeDailyQuestsModal = function() {
+            document.getElementById('daily-quests-modal').classList.add('hidden');
+        };
+
+        function renderDailyQuestsList() {
+            const box = document.getElementById('daily-quests-list');
+            const dq = getDailyQuestProgressObj();
+
+            box.innerHTML = DAILY_QUEST_DEFS.map(q => {
+                const cur = Math.min(q.target, dq.counters[q.key] || 0);
+                const pct = Math.round((cur / q.target) * 100);
+                const isClaimed = dq.claimed.includes(q.id);
+                const isReady = cur >= q.target && !isClaimed;
+
+                let actionBtn = '';
+                if (isClaimed) {
+                    actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">✓ Получено</span>`;
+                } else if (isReady) {
+                    actionBtn = `<button type="button" onclick="claimDailyQuestReward('${q.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm animate-pulse">Забрать +${q.reward} ⚡</button>`;
+                } else {
+                    actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-slate-400 text-xs font-bold">${cur} / ${q.target}</span>`;
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border ${isReady ? 'border-amber-500/50' : 'border-transparent'} space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold">${q.title}</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">${q.desc}</p>
+                            </div>
+                            <div class="flex-shrink-0">${actionBtn}</div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                            <div class="h-full bg-accent transition-all" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.claimDailyQuestReward = async function(questId) {
+            if (!state.currentUser) return;
+            const q = DAILY_QUEST_DEFS.find(item => item.id === questId);
+            if (!q) return;
+
+            const dq = getDailyQuestProgressObj();
+            const cur = dq.counters[q.key] || 0;
+            if (cur < q.target || dq.claimed.includes(q.id)) return;
+
+            dq.claimed.push(q.id);
+            state.currentUser.dailyQuests = dq;
+
+            await updateDoc(doc(db, 'users', state.currentUser.id), {
+                dailyQuests: dq,
+                pulses: increment(q.reward)
+            });
+
+            document.getElementById('settings-pulses-count').textContent = (state.currentUser.pulses ?? 0) + q.reward;
+            renderDailyQuestsList();
+            playTone(780, 0.15, 'sine', 0.1);
+            showToast(`Награда получена: +${q.reward} ⚡ Пульсов!`, 'success');
         };
 
         window.saveProfileChanges = async function() {

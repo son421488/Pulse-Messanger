@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Пульс">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
     <title>Пульс — Веб-мессенджер</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,6 +284,7 @@
                 </div>
                 <div class="flex items-center gap-1 flex-shrink-0">
                     <button type="button" onclick="openMyPublicProfilePreview()" class="w-9 h-9 rounded-2xl bg-black/5 dark:bg-white/10 hover:bg-accent-soft hover:text-accent flex items-center justify-center transition text-sm" title="Как видят мой профиль">👁</button>
+                    <button type="button" id="pwa-install-header-btn" onclick="triggerPwaInstall()" class="hidden px-2.5 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 flex items-center justify-center gap-1 transition text-xs font-extrabold" title="Установить как приложение">📲</button>
                     <button type="button" onclick="openCreateGroupModal()" class="w-9 h-9 rounded-2xl bg-black/5 dark:bg-white/10 hover:bg-accent hover:text-white flex items-center justify-center transition text-base font-bold" title="Создать закрытую группу">＋</button>
                     <button type="button" onclick="openGiftShopModal(null)" class="hidden sm:flex w-9 h-9 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 items-center justify-center transition text-sm" title="Магазин подарков">🎁</button>
                     <button type="button" onclick="openSettingsModal('profile')" class="hidden sm:flex w-9 h-9 rounded-2xl bg-black/5 dark:bg-white/10 hover:opacity-80 items-center justify-center transition text-sm" title="Настройки">⚙️</button>
@@ -622,51 +629,75 @@
                             <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-black/10 dark:bg-white/10">English</button>
                         </div>
                     </div>
+
+                    <!-- Блок PWA: Установка как приложение и системные уведомления -->
+                    <div class="p-3.5 rounded-2xl bg-accent-soft border border-accent/25 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-accent" data-i18n="pwa_section_title">📲 Приложение и уведомления</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="pwa_section_sub">Установка на экран телефона и системные пуши в шторку</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" id="pwa-install-settings-btn" onclick="triggerPwaInstall()" class="py-2.5 px-3 rounded-xl bg-accent text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+                                <span>📲</span>
+                                <span data-i18n="pwa_install_btn">Установить на экран</span>
+                            </button>
+                            <button type="button" id="pwa-notify-settings-btn" onclick="requestSystemNotifications()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+                                <span>🔔</span>
+                                <span id="pwa-notify-btn-label" data-i18n="pwa_notify_btn">Включить уведомления</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- ВКЛАДКА 4: МУЛЬТИАККАУНТ -->
-                <div id="scontent-accounts" class="hidden space-y-3">
+                <!-- ВКЛАДКА 4: АККАУНТЫ -->
+                <div id="scontent-accounts" class="hidden space-y-4">
                     <div id="settings-accounts-list" class="space-y-2"></div>
-                    <button type="button" onclick="startAddAnotherAccount()" class="w-full py-3.5 rounded-2xl bg-accent-soft text-accent font-bold text-xs" data-i18n="add_another_acc_btn">+ Добавить или войти в другой аккаунт</button>
-                    <button type="button" onclick="handleLogoutCurrent()" class="w-full py-3.5 rounded-2xl bg-rose-500/15 text-rose-500 font-bold text-xs" data-i18n="logout_current_btn">Выйти из текущего аккаунта</button>
+                    <button type="button" onclick="startAddAnotherAccount()" class="w-full py-3 rounded-2xl bg-accent-soft text-accent font-bold text-xs" data-i18n="add_another_acc_btn">+ Добавить или войти в другой аккаунт</button>
+                    <button type="button" onclick="handleLogoutCurrent()" class="w-full py-3 rounded-2xl bg-rose-500/15 text-rose-500 font-bold text-xs" data-i18n="logout_current_btn">Выйти из текущего аккаунта</button>
                 </div>
 
-                <!-- ВКЛАДКА 5: ПАНЕЛЬ УПРАВЛЕНИЯ -->
+                <!-- ВКЛАДКА 5: ПАНЕЛЬ УПРАВЛЕНИЯ (@son42) -->
                 <div id="scontent-admin" class="hidden space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="admin_select_user">Выберите пользователя</label>
                         <select id="admin-target-user" onchange="syncAdminTargetState()" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 font-bold outline-none"></select>
                     </div>
+
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="admin-ban-btn" onclick="adminToggleBan()" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">Забанить / Разбанить</button>
-                        <button type="button" id="admin-verify-btn" onclick="adminToggleVerify()" class="py-2.5 rounded-xl bg-sky-500 text-white text-xs font-bold">Выдать / Снять галочку</button>
+                        <button type="button" id="admin-ban-btn" onclick="adminToggleBan()" class="py-2.5 px-3 rounded-xl bg-rose-500 text-white text-xs font-bold">Забанить</button>
+                        <button type="button" id="admin-verify-btn" onclick="adminToggleVerify()" class="py-2.5 px-3 rounded-xl bg-sky-500 text-white text-xs font-bold">Выдать галочку ✓</button>
                     </div>
-                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <label class="block text-xs font-bold" data-i18n="admin_pulses_ctrl">Управление Пульсами ⚡</label>
+
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <p class="text-xs font-bold" data-i18n="admin_pulses_ctrl">Управление Пульсами ⚡</p>
                         <div class="flex gap-2">
-                            <input type="number" id="admin-pulses-amount" value="1000" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none">
-                            <button type="button" onclick="adminModifyPulses('add')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold" data-i18n="admin_add_btn">+ Добавить</button>
-                            <button type="button" onclick="adminModifyPulses('set')" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold" data-i18n="admin_set_btn">Задать</button>
+                            <input type="number" id="admin-pulses-amount" value="500" class="w-24 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none">
+                            <button type="button" onclick="adminModifyPulses('add')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold" data-i18n="admin_add_btn">+ Добавить</button>
+                            <button type="button" onclick="adminModifyPulses('set')" class="flex-1 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold" data-i18n="admin_set_btn">Задать</button>
                         </div>
                     </div>
-                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <label class="block text-xs font-bold" data-i18n="admin_grant_gift">Выдать подарок</label>
-                        <div class="flex flex-wrap gap-2">
-                            <select id="admin-gift-select" class="flex-1 min-w-[140px] px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none"></select>
-                            <select id="admin-gift-tier" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none">
-                                <option value="0" data-i18n="tier_0">Обычный</option>
-                                <option value="1" data-i18n="tier_1">Редкий</option>
-                                <option value="2" data-i18n="tier_2">Эпический</option>
-                                <option value="3" data-i18n="tier_3">Легендарный</option>
-                                <option value="4" data-i18n="tier_4">Мифический ✨</option>
+
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <p class="text-xs font-bold" data-i18n="admin_grant_gift">Выдать подарок</p>
+                        <div class="flex gap-2">
+                            <select id="admin-gift-select" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none"></select>
+                            <select id="admin-gift-tier" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none">
+                                <option value="0">Обычный</option>
+                                <option value="1">Редкий</option>
+                                <option value="2">Эпический</option>
+                                <option value="3">Легендарный</option>
+                                <option value="4">Мифический</option>
                             </select>
                             <button type="button" onclick="adminGrantGift()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold" data-i18n="grant_btn">Выдать</button>
                         </div>
                     </div>
-                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <label class="block text-xs font-bold" data-i18n="admin_grant_decor">Выдать украшение профиля</label>
+
+                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <p class="text-xs font-bold" data-i18n="admin_grant_decor">Выдать украшение профиля</p>
                         <div class="flex gap-2">
-                            <select id="admin-decor-select" class="flex-1 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none"></select>
+                            <select id="admin-decor-select" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none"></select>
                             <button type="button" onclick="adminGrantDecoration()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold" data-i18n="grant_btn">Выдать</button>
                         </div>
                     </div>
@@ -1007,7 +1038,11 @@
                 saved_messages_title: 'Избранное',
                 saved_messages_sub: 'Облачное хранилище заметок и медиа',
                 saved_messages_empty_title: 'Ваше личное облако «Избранное»',
-                saved_messages_empty_desc: 'Отправляйте сюда заметки, ссылки, фото, видео, голосовые и кружки — они мгновенно появятся на всех ваших устройствах!'
+                saved_messages_empty_desc: 'Отправляйте сюда заметки, ссылки, фото, видео, голосовые и кружки — они мгновенно появятся на всех ваших устройствах!',
+                pwa_section_title: '📲 Приложение и уведомления',
+                pwa_section_sub: 'Установка на экран телефона и системные пуши в шторку',
+                pwa_install_btn: 'Установить на экран',
+                pwa_notify_btn: 'Включить уведомления'
             },
             en: {
                 app_name: 'Pulse',
@@ -1161,7 +1196,11 @@
                 saved_messages_title: 'Saved Messages',
                 saved_messages_sub: 'Cloud storage for notes & media',
                 saved_messages_empty_title: 'Your Personal Saved Messages',
-                saved_messages_empty_desc: 'Send notes, links, photos, videos, voice & circles here — they sync across all your devices!'
+                saved_messages_empty_desc: 'Send notes, links, photos, videos, voice & circles here — they sync across all your devices!',
+                pwa_section_title: '📲 App & Notifications',
+                pwa_section_sub: 'Install to home screen and receive system push alerts',
+                pwa_install_btn: 'Install App',
+                pwa_notify_btn: 'Enable Notifications'
             }
         };
 
@@ -2161,7 +2200,28 @@
             }, () => setCloudIndicatorStatus(false));
 
             const unsubChats = onSnapshot(collection(db, 'chats'), (snap) => {
+                const prevChatsMap = new Map(state.userChats.map(c => [c.id, c]));
                 state.userChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                if (state.currentUser && prevChatsMap.size > 0) {
+                    state.userChats.forEach(chat => {
+                        if (chat.type === 'saved') return;
+                        if (!Array.isArray(chat.participants) || !chat.participants.includes(state.currentUser.id)) return;
+                        const prev = prevChatsMap.get(chat.id);
+                        const isNewMsg = chat.lastMessageTime && (!prev || chat.lastMessageTime > (prev.lastMessageTime || 0));
+                        const notFromMe = chat.lastSenderId && chat.lastSenderId !== state.currentUser.id;
+                        const isHiddenOrOtherChat = document.hidden || state.activeChatId !== chat.id;
+
+                        if (isNewMsg && notFromMe && isHiddenOrOtherChat) {
+                            const sender = state.allUsers.find(u => u.id === chat.lastSenderId);
+                            const title = chat.type === 'group'
+                                ? `🔒 ${chat.name || 'Группа'} (${sender?.name || 'Участник'})`
+                                : (sender?.name || 'Пульс');
+                            triggerSystemPushNotification(title, chat.lastMessageText || 'Новое сообщение', chat.id);
+                        }
+                    });
+                }
+
                 renderChatList();
                 updateActiveChatHeader();
             });
@@ -2625,6 +2685,7 @@
             const chatPatch = {
                 id: chatId,
                 type: state.activeChatType || 'dm',
+                lastSenderId: state.currentUser.id,
                 lastMessageText: getPreviewTextForPayload(payload),
                 lastMessageTime: now,
                 updatedAt: now
@@ -4004,11 +4065,180 @@
         // =========================================================
         // ЗАПУСК ПРИЛОЖЕНИЯ
         // =========================================================
+        // PWA (УСТАНОВКА КАК ПРИЛОЖЕНИЕ) И СИСТЕМНЫЕ УВЕДОМЛЕНИЯ
+        // =========================================================
+        let deferredInstallPrompt = null;
+        let swRegistration = null;
+
+        function generateAppIconDataUrl(size = 512) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const r = Math.round(size * 0.24);
+
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, state.accentColor || '#6366f1');
+            grad.addColorStop(1, '#312e81');
+            ctx.fillStyle = grad;
+
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = `900 ${Math.round(size * 0.56)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⚡', size / 2, size / 2 + size * 0.03);
+            return canvas.toDataURL('image/png');
+        }
+
+        async function setupPwaAndServiceWorker() {
+            try {
+                const icon192 = generateAppIconDataUrl(192);
+                const icon512 = generateAppIconDataUrl(512);
+                const appleLink = document.getElementById('pwa-apple-icon');
+                if (appleLink) appleLink.href = icon192;
+
+                const manifestObj = {
+                    name: 'Пульс — Мессенджер',
+                    short_name: 'Пульс',
+                    description: 'Облачный мессенджер Пульс с подарками и группами',
+                    start_url: location.href,
+                    scope: './',
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0b1120',
+                    theme_color: state.accentColor || '#6366f1',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                if ('serviceWorker' in navigator) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {});
+                        self.addEventListener('notificationclick', (e) => {
+                            e.notification.close();
+                            e.waitUntil(
+                                self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
+                                    for (const client of clientsArr) {
+                                        if ('focus' in client) return client.focus();
+                                    }
+                                    if (self.clients.openWindow) return self.clients.openWindow('./');
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    swRegistration = await navigator.serviceWorker.register(swUrl).catch(() => null);
+                }
+            } catch (e) {}
+
+            updateNotificationButtonUI();
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const hdrBtn = document.getElementById('pwa-install-header-btn');
+            if (hdrBtn) hdrBtn.classList.remove('hidden');
+        });
+
+        window.triggerPwaInstall = async function() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    showToast('Приложение «Пульс» установлено на главный экран!', 'success');
+                    const hdrBtn = document.getElementById('pwa-install-header-btn');
+                    if (hdrBtn) hdrBtn.classList.add('hidden');
+                }
+                deferredInstallPrompt = null;
+                return;
+            }
+
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            if (isIos) {
+                showToast('На iPhone нажмите «Поделиться» (квадрат со стрелкой) → «На экран Домой»', 'info');
+            } else {
+                showToast('Откройте меню браузера (⋮) и нажмите «Добавить на гл. экран» / «Установить приложение»', 'info');
+            }
+        };
+
+        function updateNotificationButtonUI() {
+            const lbl = document.getElementById('pwa-notify-btn-label');
+            if (!lbl || !('Notification' in window)) return;
+            if (Notification.permission === 'granted') {
+                lbl.textContent = state.lang === 'en' ? '✓ Notifications On' : '✓ Уведомления вкл.';
+            } else if (Notification.permission === 'denied') {
+                lbl.textContent = state.lang === 'en' ? 'Blocked in Settings' : 'Заблокировано в настройках';
+            }
+        }
+
+        window.requestSystemNotifications = async function() {
+            if (!('Notification' in window)) {
+                showToast('На iPhone сначала добавьте сайт на экран «Домой», затем включите уведомления', 'info');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            updateNotificationButtonUI();
+            if (perm === 'granted') {
+                showToast('Системные уведомления включены!', 'success');
+                triggerSystemPushNotification('Пульс ⚡', 'Системные уведомления успешно подключены!', null);
+            } else {
+                showToast('Разрешите уведомления в настройках телефона/браузера', 'error');
+            }
+        };
+
+        function triggerSystemPushNotification(title, body, chatId) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const icon = generateAppIconDataUrl(192);
+            const options = {
+                body,
+                icon,
+                badge: icon,
+                vibrate: [140, 60, 140],
+                tag: chatId || 'pulse-msg',
+                renotify: true
+            };
+            if (swRegistration && swRegistration.showNotification) {
+                swRegistration.showNotification(title, options).catch(() => {});
+            } else {
+                try {
+                    const n = new Notification(title, options);
+                    n.onclick = () => { window.focus(); n.close(); };
+                } catch (e) {}
+            }
+        }
+
+        // =========================================================
+        // ЗАПУСК ПРИЛОЖЕНИЯ
+        // =========================================================
         loadPreferences();
         loadStickerPacksFromStorage();
         initAuthPickers();
         renderSavedAccountsOnAuthScreen();
         startRealtimeListeners();
+        setupPwaAndServiceWorker();
     </script>
 </body>
 </html>

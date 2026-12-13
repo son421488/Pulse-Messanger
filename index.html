@@ -101,6 +101,8 @@
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         /* Анимации украшений профиля */
         @keyframes twinkle {
@@ -179,8 +181,8 @@
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-accent text-white flex items-center justify-center text-2xl font-black shadow-lg">⚡</div>
                     <div>
-                        <h1 class="text-xl font-extrabold tracking-tight">Пульс</h1>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Облачный мессенджер</p>
+                        <h1 class="text-xl font-extrabold tracking-tight" data-i18n="app_name">Пульс</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="app_subtitle">Облачный мессенджер</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleTheme()" class="w-10 h-10 rounded-2xl bg-black/5 dark:bg-white/10 flex items-center justify-center text-base" title="Сменить тему">🌓</button>
@@ -188,28 +190,28 @@
 
             <!-- Быстрый вход в сохранённые аккаунты -->
             <div id="saved-accounts-auth-box" class="hidden mb-5">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Сохранённые аккаунты</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="saved_accounts_title">Сохранённые аккаунты</p>
                 <div id="saved-accounts-auth-list" class="flex flex-col gap-2"></div>
                 <div class="my-4 border-t border-slate-200/70 dark:border-slate-700/70"></div>
             </div>
 
             <!-- Переключатель Вход / Регистрация -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/5 dark:bg-white/5 mb-5">
-                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-accent text-white shadow-sm transition">Вход</button>
-                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition">Регистрация</button>
+                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-accent text-white shadow-sm transition" data-i18n="login_tab">Вход</button>
+                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition" data-i18n="register_tab">Регистрация</button>
             </div>
 
             <!-- Форма входа -->
             <form id="login-form" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Юзернейм (@username)</label>
-                    <input type="text" id="login-username" required placeholder="например: alex_storm" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="username_label">Юзернейм (@username)</label>
+                    <input type="text" id="login-username" required data-i18n-placeholder="login_username_placeholder" placeholder="например: alex_storm" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Пароль</label>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="password_label">Пароль</label>
                     <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
                 </div>
-                <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-2xl bg-accent hover:opacity-95 text-white font-bold text-sm shadow-lg transition">Войти в Пульс</button>
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-2xl bg-accent hover:opacity-95 text-white font-bold text-sm shadow-lg transition" data-i18n="login_submit">Войти в Пульс</button>
             </form>
 
             <!-- Форма регистрации -->
@@ -218,37 +220,37 @@
                     <div id="reg-avatar-preview" class="w-16 h-16 rounded-2xl bg-indigo-500 text-white flex items-center justify-center text-3xl font-bold overflow-hidden flex-shrink-0 shadow-md">🦊</div>
                     <div class="flex-1">
                         <label class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-accent-soft text-accent text-xs font-bold cursor-pointer">
-                            <span>📷 Загрузить фото</span>
+                            <span data-i18n="upload_photo_btn">📷 Загрузить фото</span>
                             <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event, 'reg')">
                         </label>
-                        <p class="text-[11px] text-slate-400 mt-1">Или выберите эмодзи и цвет</p>
+                        <p class="text-[11px] text-slate-400 mt-1" data-i18n="or_choose_emoji">Или выберите эмодзи и цвет</p>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Отображаемое имя</label>
-                    <input type="text" id="reg-name" required placeholder="Например: Артём" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="display_name_label">Отображаемое имя</label>
+                    <input type="text" id="reg-name" required data-i18n-placeholder="display_name_placeholder" placeholder="Например: Артём" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Уникальный @username (латиница)</label>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="unique_username_label">Уникальный @username (латиница)</label>
                     <input type="text" id="reg-username" required placeholder="artem_pulse" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-mono">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Пароль</label>
-                    <input type="password" id="reg-password" required placeholder="Придумайте пароль" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="password_label">Пароль</label>
+                    <input type="password" id="reg-password" required data-i18n-placeholder="create_password_placeholder" placeholder="Придумайте пароль" class="w-full px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none font-medium">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Аватар-эмодзи и цвет</label>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="avatar_emoji_color_label">Аватар-эмодзи и цвет</label>
                     <div id="reg-emoji-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
                     <div id="reg-color-picker" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <button type="submit" id="reg-submit-btn" class="w-full py-3.5 rounded-2xl bg-accent hover:opacity-95 text-white font-bold text-sm shadow-lg transition">Создать аккаунт (+250 ⚡)</button>
+                <button type="submit" id="reg-submit-btn" class="w-full py-3.5 rounded-2xl bg-accent hover:opacity-95 text-white font-bold text-sm shadow-lg transition" data-i18n="register_submit">Создать аккаунт (+250 ⚡)</button>
             </form>
 
             <div id="back-to-saved-wrap" class="hidden mt-4 text-center">
-                <button type="button" onclick="cancelAddAccountReturn()" class="text-xs font-bold text-accent hover:underline py-2">← Вернуться в текущий аккаунт</button>
+                <button type="button" onclick="cancelAddAccountReturn()" class="text-xs font-bold text-accent hover:underline py-2" data-i18n="back_to_current_acc">← Вернуться в текущий аккаунт</button>
             </div>
         </div>
     </div>
@@ -298,19 +300,19 @@
             <nav class="md:hidden border-t border-slate-200/60 dark:border-slate-700/50 surface-panel px-2 pt-1.5 safe-bottom grid grid-cols-4 gap-1">
                 <button type="button" onclick="clearChatSearch()" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-accent bg-accent-soft">
                     <span class="text-base">💬</span>
-                    <span class="text-[10px] font-bold mt-0.5">Чаты</span>
+                    <span class="text-[10px] font-bold mt-0.5" data-i18n="nav_chats">Чаты</span>
                 </button>
                 <button type="button" onclick="openSavedMessagesChat()" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 active:bg-black/5">
                     <span class="text-base">🔖</span>
-                    <span class="text-[10px] font-bold mt-0.5">Избранное</span>
+                    <span class="text-[10px] font-bold mt-0.5" data-i18n="saved_messages_title">Избранное</span>
                 </button>
                 <button type="button" onclick="openGiftShopModal(null)" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-600 dark:text-amber-400 active:bg-black/5">
                     <span class="text-base">🎁</span>
-                    <span class="text-[10px] font-bold mt-0.5">Подарки</span>
+                    <span class="text-[10px] font-bold mt-0.5" data-i18n="nav_gifts">Подарки</span>
                 </button>
                 <button type="button" onclick="openSettingsModal('profile')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 active:bg-black/5">
                     <span class="text-base">⚙️</span>
-                    <span class="text-[10px] font-bold mt-0.5">Настройки</span>
+                    <span class="text-[10px] font-bold mt-0.5" data-i18n="nav_settings">Настройки</span>
                 </button>
             </nav>
         </aside>
@@ -320,9 +322,9 @@
             <!-- Заглушка, когда чат не выбран -->
             <div id="empty-chat-placeholder" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
                 <div class="w-20 h-20 rounded-3xl bg-accent-soft text-accent flex items-center justify-center text-4xl mb-4 shadow-sm">💬</div>
-                <h2 class="text-lg font-extrabold mb-1">Выберите чат или найдите собеседника</h2>
-                <p class="text-xs text-slate-400 max-w-sm leading-relaxed mb-4">Используйте поиск по <span class="font-mono text-accent">@username</span> слева, создайте закрытую группу или откройте «Избранное».</p>
-                <button type="button" onclick="openSavedMessagesChat()" class="px-4 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-md hover:opacity-90 transition">🔖 Открыть Избранное</button>
+                <h2 class="text-lg font-extrabold mb-1" data-i18n="empty_chat_heading">Выберите чат или найдите собеседника</h2>
+                <p class="text-xs text-slate-400 max-w-sm leading-relaxed mb-4" data-i18n="empty_chat_sub">Используйте поиск по @username слева, создайте закрытую группу или откройте «Избранное».</p>
+                <button type="button" onclick="openSavedMessagesChat()" class="px-4 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-md hover:opacity-90 transition" data-i18n="open_saved_btn">🔖 Открыть Избранное</button>
             </div>
 
             <!-- Активный диалог -->
@@ -344,7 +346,7 @@
                             <span>🎁</span>
                             <span class="hidden sm:inline" data-i18n="gift_btn_short">Подарок</span>
                         </button>
-                        <button type="button" id="header-group-members-btn" onclick="openGroupInfoModal()" class="hidden px-3 py-2 rounded-2xl bg-black/5 dark:bg-white/10 hover:opacity-80 text-xs font-bold transition">👥 Участники</button>
+                        <button type="button" id="header-group-members-btn" onclick="openGroupInfoModal()" class="hidden px-3 py-2 rounded-2xl bg-black/5 dark:bg-white/10 hover:opacity-80 text-xs font-bold transition" data-i18n="group_members_btn">👥 Участники</button>
                     </div>
                 </header>
 
@@ -403,7 +405,7 @@
                         <input type="file" id="media-file-input" accept="image/*,video/*" class="hidden" onchange="handleMediaAttachment(event)">
                     </label>
 
-                    <input type="text" id="message-input" oninput="handleMessageTypingInput()" placeholder="Сообщение..." autocomplete="off" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none">
+                    <input type="text" id="message-input" oninput="handleMessageTypingInput()" data-i18n-placeholder="message_placeholder" placeholder="Сообщение..." autocomplete="off" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent ring-accent outline-none">
 
                     <button type="button" onclick="openCircleRecorderModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-lg flex-shrink-0 transition" title="Записать видеокружок">📹</button>
                     <button type="button" onclick="startVoiceRecording()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-lg flex-shrink-0 transition" title="Голосовое сообщение">🎤</button>
@@ -434,15 +436,15 @@
         <div id="user-profile-card" class="surface-panel rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto relative transition-all">
             <div id="user-profile-decorations-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
             <div id="user-profile-banner" class="h-28 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 relative">
-                <span id="up-self-preview-badge" class="hidden absolute top-3 left-3 z-20 px-2.5 py-1 rounded-xl bg-black/55 text-white text-[11px] font-bold backdrop-blur-md">👁 Так видят ваш профиль</span>
+                <span id="up-self-preview-badge" class="hidden absolute top-3 left-3 z-20 px-2.5 py-1 rounded-xl bg-black/55 text-white text-[11px] font-bold backdrop-blur-md" data-i18n="self_preview_badge">👁 Так видят ваш профиль</span>
                 <button type="button" onclick="closeUserProfileModal()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center text-xs font-bold hover:bg-black/65">✕</button>
             </div>
             <div class="px-5 sm:px-6 pb-6 -mt-10 relative z-20 safe-bottom">
                 <div class="flex items-end justify-between gap-2 mb-3">
                     <div id="up-avatar" class="ring-4 ring-white dark:ring-slate-900 rounded-2xl"></div>
                     <div class="flex gap-1.5">
-                        <button type="button" id="up-edit-self-btn" onclick="closeUserProfileModal(); openSettingsModal('decor')" class="hidden px-3.5 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-sm">✨ Настроить вид</button>
-                        <button type="button" id="up-gift-btn" class="px-3.5 py-2.5 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold hover:bg-amber-500/25">🎁 Подарить</button>
+                        <button type="button" id="up-edit-self-btn" onclick="closeUserProfileModal(); openSettingsModal('decor')" class="hidden px-3.5 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="customize_look_btn">✨ Настроить вид</button>
+                        <button type="button" id="up-gift-btn" class="px-3.5 py-2.5 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold hover:bg-amber-500/25" data-i18n="send_gift_short_btn">🎁 Подарить</button>
                         <button type="button" id="up-chat-btn" class="px-4 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="write_message">Написать</button>
                     </div>
                 </div>
@@ -467,20 +469,20 @@
     <div id="settings-modal" class="hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="surface-panel rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between">
-                <h3 class="text-base font-extrabold">Настройки Пульса</h3>
+                <h3 class="text-base font-extrabold" data-i18n="settings_title">Настройки Пульса</h3>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="closeSettingsModal(); openMyPublicProfilePreview()" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-bold">👁 Мой профиль</button>
+                    <button type="button" onclick="closeSettingsModal(); openMyPublicProfilePreview()" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-bold" data-i18n="my_profile_preview_btn">👁 Мой профиль</button>
                     <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
                 </div>
             </div>
 
             <!-- Вкладки настроек -->
-            <div class="flex gap-1.5 p-2 border-b border-slate-200/60 dark:border-slate-700/50 overflow-x-auto">
-                <button type="button" onclick="switchSettingsTab('profile')" id="stab-profile" class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold flex-shrink-0">Профиль</button>
-                <button type="button" onclick="switchSettingsTab('decor')" id="stab-decor" class="px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-shrink-0" data-i18n="tab_decor">Оформление</button>
-                <button type="button" onclick="switchSettingsTab('design')" id="stab-design" class="px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-shrink-0">Дизайн и язык</button>
-                <button type="button" onclick="switchSettingsTab('accounts')" id="stab-accounts" class="px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-shrink-0">Аккаунты</button>
-                <button type="button" onclick="switchSettingsTab('admin')" id="stab-admin" class="hidden px-3 py-2 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold flex-shrink-0">👑 Управление</button>
+            <div class="flex flex-wrap gap-1.5 p-2.5 border-b border-slate-200/60 dark:border-slate-700/50 no-scrollbar">
+                <button type="button" onclick="switchSettingsTab('profile')" id="stab-profile" class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold flex-1 min-w-[76px] text-center" data-i18n="tab_profile">Профиль</button>
+                <button type="button" onclick="switchSettingsTab('decor')" id="stab-decor" class="px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-1 min-w-[88px] text-center" data-i18n="tab_decor">Оформление</button>
+                <button type="button" onclick="switchSettingsTab('design')" id="stab-design" class="px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-1 min-w-[96px] text-center" data-i18n="tab_design_lang">Дизайн и язык</button>
+                <button type="button" onclick="switchSettingsTab('accounts')" id="stab-accounts" class="px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold flex-1 min-w-[80px] text-center" data-i18n="tab_accounts">Аккаунты</button>
+                <button type="button" onclick="switchSettingsTab('admin')" id="stab-admin" class="hidden px-3 py-2 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold flex-1 min-w-[96px] text-center" data-i18n="tab_admin">👑 Управление</button>
             </div>
 
             <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 safe-bottom">
@@ -490,26 +492,26 @@
                         <div id="edit-avatar-preview" class="flex-shrink-0"></div>
                         <div class="space-y-1.5">
                             <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer">
-                                <span>📷 Загрузить аватар</span>
+                                <span data-i18n="upload_avatar_btn">📷 Загрузить аватар</span>
                                 <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event, 'edit')">
                             </label>
-                            <button type="button" onclick="clearEditPhoto()" class="block text-[11px] text-rose-500 font-semibold hover:underline">Убрать фото (оставить эмодзи)</button>
+                            <button type="button" onclick="clearEditPhoto()" class="block text-[11px] text-rose-500 font-semibold hover:underline" data-i18n="remove_photo_btn">Убрать фото (оставить эмодзи)</button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-400 mb-1">Ваше имя</label>
+                            <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="your_name_label">Ваше имя</label>
                             <input type="text" id="edit-profile-name" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 font-medium outline-none ring-accent">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-400 mb-1">О себе (био)</label>
+                            <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="your_bio_label">О себе (био)</label>
                             <input type="text" id="edit-profile-bio" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 font-medium outline-none ring-accent">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Эмодзи и цвет фона аватара</label>
+                        <label class="block text-xs font-bold text-slate-400 mb-1.5" data-i18n="avatar_bg_label">Эмодзи и цвет фона аватара</label>
                         <div id="edit-emoji-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
                         <div id="edit-color-picker" class="flex flex-wrap gap-2"></div>
                     </div>
@@ -521,7 +523,7 @@
                             <p class="text-lg font-extrabold text-amber-600 dark:text-amber-400"><span id="settings-pulses-count">250</span> ⚡ <span class="text-xs font-semibold" data-i18n="pulses_unit">Пульсов</span></p>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="openDailyQuestsModal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">📋 Задания</button>
+                            <button type="button" onclick="openDailyQuestsModal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm" data-i18n="quests_btn">📋 Задания</button>
                             <button type="button" onclick="closeSettingsModal(); openGiftShopModal(null)" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="buy_gifts_btn">Магазин</button>
                         </div>
                     </div>
@@ -532,17 +534,17 @@
                         <div id="settings-my-gifts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
                     </div>
 
-                    <button type="button" onclick="saveProfileChanges()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-sm shadow-md">Сохранить профиль</button>
+                    <button type="button" onclick="saveProfileChanges()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-sm shadow-md" data-i18n="save_profile_btn">Сохранить профиль</button>
                 </div>
 
                 <!-- ВКЛАДКА 2: ОФОРМЛЕНИЕ ПРОФИЛЯ -->
                 <div id="scontent-decor" class="hidden space-y-4">
                     <div class="p-3.5 rounded-2xl bg-accent-soft flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-extrabold text-accent">Предпросмотр профиля</p>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Проверьте, как вашу карточку видят другие</p>
+                            <p class="text-xs font-extrabold text-accent" data-i18n="profile_preview_title">Предпросмотр профиля</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="profile_preview_sub">Проверьте, как вашу карточку видят другие</p>
                         </div>
-                        <button type="button" onclick="closeSettingsModal(); openMyPublicProfilePreview()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm">👁 Открыть</button>
+                        <button type="button" onclick="closeSettingsModal(); openMyPublicProfilePreview()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm" data-i18n="open_btn">👁 Открыть</button>
                     </div>
 
                     <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
@@ -552,7 +554,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="color" id="edit-card-color-input" onchange="state.editCardColor = this.value" class="w-9 h-9 rounded-xl cursor-pointer border-0 bg-transparent">
-                            <button type="button" onclick="state.editCardColor = ''; showToast('Цвет профиля сброшен', 'info')" class="px-2.5 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 text-[11px] font-bold" data-i18n="reset_btn">Сброс</button>
+                            <button type="button" onclick="state.editCardColor = ''; showToast(t('toast_color_reset'), 'info')" class="px-2.5 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 text-[11px] font-bold" data-i18n="reset_btn">Сброс</button>
                         </div>
                     </div>
 
@@ -579,13 +581,13 @@
                         </select>
                     </div>
 
-                    <button type="button" onclick="saveProfileChanges()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-sm shadow-md">Применить оформление</button>
+                    <button type="button" onclick="saveProfileChanges()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-sm shadow-md" data-i18n="apply_decor_btn">Применить оформление</button>
                 </div>
 
                 <!-- ВКЛАДКА 3: ДИЗАЙН И ЯЗЫК -->
                 <div id="scontent-design" class="hidden space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-2">Стиль интерфейса</label>
+                        <label class="block text-xs font-bold text-slate-400 mb-2" data-i18n="ui_style_label">Стиль интерфейса</label>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="button" id="style-btn-material" onclick="setDesignStyle('material')" class="p-3.5 rounded-2xl border-2 text-left transition">
                                 <p class="text-xs font-extrabold">Material You</p>
@@ -593,15 +595,15 @@
                             </button>
                             <button type="button" id="style-btn-glass" onclick="setDesignStyle('glass')" class="p-3.5 rounded-2xl border-2 text-left transition">
                                 <p class="text-xs font-extrabold">Liquid Glass</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Жидкое стекло iOS</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="liquid_glass_sub">Жидкое стекло iOS</p>
                             </button>
                         </div>
                     </div>
 
                     <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold">Любой акцентный цвет</p>
-                            <p class="text-[11px] text-slate-400">Перекрашивает кнопки и подсветку</p>
+                            <p class="text-xs font-bold" data-i18n="any_accent_color">Любой акцентный цвет</p>
+                            <p class="text-[11px] text-slate-400" data-i18n="any_accent_color_sub">Перекрашивает кнопки и подсветку</p>
                         </div>
                         <input type="color" id="accent-color-picker" oninput="setAccentColor(this.value)" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
                     </div>
@@ -610,7 +612,7 @@
 
                     <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
                         <span class="text-xs font-bold" data-i18n="dark_mode_label">Тёмная / светлая тема</span>
-                        <button type="button" onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold">🌓 Переключить</button>
+                        <button type="button" onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold" data-i18n="toggle_theme_btn">🌓 Переключить</button>
                     </div>
 
                     <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
@@ -625,14 +627,14 @@
                 <!-- ВКЛАДКА 4: МУЛЬТИАККАУНТ -->
                 <div id="scontent-accounts" class="hidden space-y-3">
                     <div id="settings-accounts-list" class="space-y-2"></div>
-                    <button type="button" onclick="startAddAnotherAccount()" class="w-full py-3.5 rounded-2xl bg-accent-soft text-accent font-bold text-xs">+ Добавить или войти в другой аккаунт</button>
-                    <button type="button" onclick="handleLogoutCurrent()" class="w-full py-3.5 rounded-2xl bg-rose-500/15 text-rose-500 font-bold text-xs">Выйти из текущего аккаунта</button>
+                    <button type="button" onclick="startAddAnotherAccount()" class="w-full py-3.5 rounded-2xl bg-accent-soft text-accent font-bold text-xs" data-i18n="add_another_acc_btn">+ Добавить или войти в другой аккаунт</button>
+                    <button type="button" onclick="handleLogoutCurrent()" class="w-full py-3.5 rounded-2xl bg-rose-500/15 text-rose-500 font-bold text-xs" data-i18n="logout_current_btn">Выйти из текущего аккаунта</button>
                 </div>
 
                 <!-- ВКЛАДКА 5: ПАНЕЛЬ УПРАВЛЕНИЯ -->
                 <div id="scontent-admin" class="hidden space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1">Выберите пользователя</label>
+                        <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="admin_select_user">Выберите пользователя</label>
                         <select id="admin-target-user" onchange="syncAdminTargetState()" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 font-bold outline-none"></select>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -640,32 +642,32 @@
                         <button type="button" id="admin-verify-btn" onclick="adminToggleVerify()" class="py-2.5 rounded-xl bg-sky-500 text-white text-xs font-bold">Выдать / Снять галочку</button>
                     </div>
                     <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <label class="block text-xs font-bold">Управление Пульсами ⚡</label>
+                        <label class="block text-xs font-bold" data-i18n="admin_pulses_ctrl">Управление Пульсами ⚡</label>
                         <div class="flex gap-2">
                             <input type="number" id="admin-pulses-amount" value="1000" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none">
-                            <button type="button" onclick="adminModifyPulses('add')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">+ Добавить</button>
-                            <button type="button" onclick="adminModifyPulses('set')" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">Задать</button>
+                            <button type="button" onclick="adminModifyPulses('add')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold" data-i18n="admin_add_btn">+ Добавить</button>
+                            <button type="button" onclick="adminModifyPulses('set')" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold" data-i18n="admin_set_btn">Задать</button>
                         </div>
                     </div>
                     <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <label class="block text-xs font-bold">Выдать подарок</label>
+                        <label class="block text-xs font-bold" data-i18n="admin_grant_gift">Выдать подарок</label>
                         <div class="flex flex-wrap gap-2">
                             <select id="admin-gift-select" class="flex-1 min-w-[140px] px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none"></select>
                             <select id="admin-gift-tier" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none">
-                                <option value="0">Обычный</option>
-                                <option value="1">Редкий</option>
-                                <option value="2">Эпический</option>
-                                <option value="3">Легендарный</option>
-                                <option value="4">Мифический ✨</option>
+                                <option value="0" data-i18n="tier_0">Обычный</option>
+                                <option value="1" data-i18n="tier_1">Редкий</option>
+                                <option value="2" data-i18n="tier_2">Эпический</option>
+                                <option value="3" data-i18n="tier_3">Легендарный</option>
+                                <option value="4" data-i18n="tier_4">Мифический ✨</option>
                             </select>
-                            <button type="button" onclick="adminGrantGift()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold">Выдать</button>
+                            <button type="button" onclick="adminGrantGift()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold" data-i18n="grant_btn">Выдать</button>
                         </div>
                     </div>
                     <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <label class="block text-xs font-bold">Выдать украшение профиля</label>
+                        <label class="block text-xs font-bold" data-i18n="admin_grant_decor">Выдать украшение профиля</label>
                         <div class="flex gap-2">
                             <select id="admin-decor-select" class="flex-1 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none"></select>
-                            <button type="button" onclick="adminGrantDecoration()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold">Выдать</button>
+                            <button type="button" onclick="adminGrantDecoration()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold" data-i18n="grant_btn">Выдать</button>
                         </div>
                     </div>
                 </div>
@@ -679,7 +681,7 @@
             <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-extrabold" data-i18n="gift_shop_title">🎁 Магазин векторных подарков</h3>
-                    <p class="text-[11px] text-slate-400">Чем чаще покупают подарок, тем выше его цена!</p>
+                    <p class="text-[11px] text-slate-400" data-i18n="gift_shop_sub">Чем чаще покупают подарок, тем выше его цена!</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="px-3 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-extrabold" id="shop-balance-badge">250 ⚡</span>
@@ -739,7 +741,7 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="add_members_by_username">Добавить участников по @username</label>
-                <input type="text" id="group-member-search" oninput="renderGroupMemberPicker()" placeholder="Поиск по @username..." class="w-full px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 outline-none mb-2">
+                <input type="text" id="group-member-search" oninput="renderGroupMemberPicker()" data-i18n-placeholder="search_by_username_short" placeholder="Поиск по @username..." class="w-full px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 outline-none mb-2">
                 <div id="group-member-picker-list" class="max-h-44 overflow-y-auto space-y-1.5"></div>
             </div>
             <button type="button" onclick="submitCreateGroup()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-sm shadow-md" data-i18n="create_group_submit">Создать закрытый чат</button>
@@ -755,7 +757,7 @@
             </div>
             <div id="group-add-member-section" class="space-y-2">
                 <label class="block text-xs font-bold text-slate-400" data-i18n="invite_by_username">Пригласить по @username</label>
-                <input type="text" id="group-invite-input" oninput="renderGroupInviteResults()" placeholder="Найти по @username..." class="w-full px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 outline-none">
+                <input type="text" id="group-invite-input" oninput="renderGroupInviteResults()" data-i18n-placeholder="find_by_username_short" placeholder="Найти по @username..." class="w-full px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 outline-none">
                 <div id="group-invite-results" class="space-y-1"></div>
             </div>
             <div id="group-members-list" class="max-h-60 overflow-y-auto space-y-1.5"></div>
@@ -797,8 +799,8 @@
         <div class="surface-panel rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 safe-bottom">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-extrabold">📋 Ежедневные задания</h3>
-                    <p class="text-[11px] text-slate-400">Выполняйте задания каждый день и получайте Пульсы ⚡</p>
+                    <h3 class="text-base font-extrabold" data-i18n="daily_quests_title">📋 Ежедневные задания</h3>
+                    <p class="text-[11px] text-slate-400" data-i18n="daily_quests_sub">Выполняйте задания каждый день и получайте Пульсы ⚡</p>
                 </div>
                 <button type="button" onclick="closeDailyQuestsModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
             </div>
@@ -854,6 +856,90 @@
         // Локализация RU / EN
         const I18N = {
             ru: {
+                app_name: 'Пульс',
+                app_subtitle: 'Облачный мессенджер',
+                saved_accounts_title: 'Сохранённые аккаунты',
+                login_tab: 'Вход',
+                register_tab: 'Регистрация',
+                username_label: 'Юзернейм (@username)',
+                login_username_placeholder: 'например: alex_storm',
+                password_label: 'Пароль',
+                login_submit: 'Войти в Пульс',
+                upload_photo_btn: '📷 Загрузить фото',
+                or_choose_emoji: 'Или выберите эмодзи и цвет',
+                display_name_label: 'Отображаемое имя',
+                display_name_placeholder: 'Например: Артём',
+                unique_username_label: 'Уникальный @username (латиница)',
+                create_password_placeholder: 'Придумайте пароль',
+                avatar_emoji_color_label: 'Аватар-эмодзи и цвет',
+                register_submit: 'Создать аккаунт (+250 ⚡)',
+                back_to_current_acc: '← Вернуться в текущий аккаунт',
+                nav_chats: 'Чаты',
+                nav_gifts: 'Подарки',
+                nav_settings: 'Настройки',
+                empty_chat_heading: 'Выберите чат или найдите собеседника',
+                empty_chat_sub: 'Используйте поиск по @username слева, создайте закрытую группу или откройте «Избранное».',
+                open_saved_btn: '🔖 Открыть Избранное',
+                group_members_btn: '👥 Участники',
+                message_placeholder: 'Сообщение...',
+                self_preview_badge: '👁 Так видят ваш профиль',
+                customize_look_btn: '✨ Настроить вид',
+                send_gift_short_btn: '🎁 Подарить',
+                settings_title: 'Настройки Пульса',
+                my_profile_preview_btn: '👁 Мой профиль',
+                tab_profile: 'Профиль',
+                tab_design_lang: 'Дизайн и язык',
+                tab_accounts: 'Аккаунты',
+                tab_admin: '👑 Управление',
+                upload_avatar_btn: '📷 Загрузить аватар',
+                remove_photo_btn: 'Убрать фото (оставить эмодзи)',
+                your_name_label: 'Ваше имя',
+                your_bio_label: 'О себе (био)',
+                avatar_bg_label: 'Эмодзи и цвет фона аватара',
+                quests_btn: '📋 Задания',
+                save_profile_btn: 'Сохранить профиль',
+                profile_preview_title: 'Предпросмотр профиля',
+                profile_preview_sub: 'Проверьте, как вашу карточку видят другие',
+                open_btn: '👁 Открыть',
+                apply_decor_btn: 'Применить оформление',
+                ui_style_label: 'Стиль интерфейса',
+                liquid_glass_sub: 'Жидкое стекло iOS',
+                any_accent_color: 'Любой акцентный цвет',
+                any_accent_color_sub: 'Перекрашивает кнопки и подсветку',
+                toggle_theme_btn: '🌓 Переключить',
+                add_another_acc_btn: '+ Добавить или войти в другой аккаунт',
+                logout_current_btn: 'Выйти из текущего аккаунта',
+                admin_select_user: 'Выберите пользователя',
+                admin_pulses_ctrl: 'Управление Пульсами ⚡',
+                admin_add_btn: '+ Добавить',
+                admin_set_btn: 'Задать',
+                admin_grant_gift: 'Выдать подарок',
+                admin_grant_decor: 'Выдать украшение профиля',
+                grant_btn: 'Выдать',
+                tier_0: 'Обычный',
+                tier_1: 'Редкий',
+                tier_2: 'Эпический',
+                tier_3: 'Легендарный',
+                tier_4: 'Мифический ✨',
+                gift_shop_sub: 'Чем чаще покупают подарок, тем выше его цена!',
+                search_by_username_short: 'Поиск по @username...',
+                find_by_username_short: 'Найти по @username...',
+                daily_quests_title: '📋 Ежедневные задания',
+                daily_quests_sub: 'Выполняйте задания каждый день и получайте Пульсы ⚡',
+                buy_btn: 'Купить',
+                sell_btn: 'Продать',
+                upgrade_btn: '⚡ Апгрейд',
+                in_nick_btn: '✓ В нике',
+                to_nick_btn: 'В ник',
+                no_nick_badge_opt: 'Без значка в нике',
+                active_acc_badge: 'Активен',
+                login_acc_btn: 'Войти',
+                private_chat_opened_title: 'Приватный диалог открыт',
+                private_chat_opened_sub: 'Отправьте сообщение, голосовое, видеокружок, стикер или подарок!',
+                add_stickerpack_btn: '+ Добавить стикерпак',
+                no_stickerpacks_hint: 'У вас пока нет стикерпаков. Нажмите «+ Создать пак»!',
+                upload_stickers_hint: 'Загрузите картинки для стикеров',
+                toast_color_reset: 'Цвет профиля сброшен',
                 search_username_placeholder: 'Найти людей по @username...',
                 dark_mode_label: 'Тёмная / светлая тема',
                 language_label: 'Язык интерфейса',
@@ -877,7 +963,7 @@
                 new_pack_btn: '+ Создать пак',
                 your_balance: 'Ваш баланс',
                 pulses_unit: 'Пульсов',
-                my_gifts_showcase: 'Мои подарки (можно улучшить или поставить в ник)',
+                my_gifts_showcase: 'Мои подарки (можно улучшить, продать по курсу или поставить в ник)',
                 bio_label: 'О себе',
                 write_message: 'Написать',
                 gifts_collection: 'Коллекция подарков',
@@ -924,6 +1010,90 @@
                 saved_messages_empty_desc: 'Отправляйте сюда заметки, ссылки, фото, видео, голосовые и кружки — они мгновенно появятся на всех ваших устройствах!'
             },
             en: {
+                app_name: 'Pulse',
+                app_subtitle: 'Cloud Messenger',
+                saved_accounts_title: 'Saved Accounts',
+                login_tab: 'Log In',
+                register_tab: 'Sign Up',
+                username_label: 'Username (@username)',
+                login_username_placeholder: 'e.g. alex_storm',
+                password_label: 'Password',
+                login_submit: 'Log In to Pulse',
+                upload_photo_btn: '📷 Upload Photo',
+                or_choose_emoji: 'Or choose an emoji and color',
+                display_name_label: 'Display Name',
+                display_name_placeholder: 'e.g. Alex',
+                unique_username_label: 'Unique @username (latin)',
+                create_password_placeholder: 'Create a password',
+                avatar_emoji_color_label: 'Avatar Emoji & Color',
+                register_submit: 'Create Account (+250 ⚡)',
+                back_to_current_acc: '← Back to current account',
+                nav_chats: 'Chats',
+                nav_gifts: 'Gifts',
+                nav_settings: 'Settings',
+                empty_chat_heading: 'Select a chat or find someone',
+                empty_chat_sub: 'Search by @username on the left, create a private group, or open Saved Messages.',
+                open_saved_btn: '🔖 Open Saved Messages',
+                group_members_btn: '👥 Members',
+                message_placeholder: 'Message...',
+                self_preview_badge: '👁 How others see your profile',
+                customize_look_btn: '✨ Customize Look',
+                send_gift_short_btn: '🎁 Send Gift',
+                settings_title: 'Pulse Settings',
+                my_profile_preview_btn: '👁 My Profile',
+                tab_profile: 'Profile',
+                tab_design_lang: 'Design & Lang',
+                tab_accounts: 'Accounts',
+                tab_admin: '👑 Admin Panel',
+                upload_avatar_btn: '📷 Upload Avatar',
+                remove_photo_btn: 'Remove photo (use emoji)',
+                your_name_label: 'Your Name',
+                your_bio_label: 'Bio',
+                avatar_bg_label: 'Avatar Emoji & Background Color',
+                quests_btn: '📋 Quests',
+                save_profile_btn: 'Save Profile',
+                profile_preview_title: 'Profile Preview',
+                profile_preview_sub: 'Check how others see your profile card',
+                open_btn: '👁 Open',
+                apply_decor_btn: 'Apply Appearance',
+                ui_style_label: 'Interface Style',
+                liquid_glass_sub: 'iOS Liquid Glass',
+                any_accent_color: 'Custom Accent Color',
+                any_accent_color_sub: 'Recolors buttons and highlights',
+                toggle_theme_btn: '🌓 Switch Theme',
+                add_another_acc_btn: '+ Add or log into another account',
+                logout_current_btn: 'Log out of current account',
+                admin_select_user: 'Select User',
+                admin_pulses_ctrl: 'Manage Pulses ⚡',
+                admin_add_btn: '+ Add',
+                admin_set_btn: 'Set',
+                admin_grant_gift: 'Grant Gift',
+                admin_grant_decor: 'Grant Profile Decoration',
+                grant_btn: 'Grant',
+                tier_0: 'Common',
+                tier_1: 'Rare',
+                tier_2: 'Epic',
+                tier_3: 'Legendary',
+                tier_4: 'Mythic ✨',
+                gift_shop_sub: 'The more people buy a gift, the higher its price!',
+                search_by_username_short: 'Search by @username...',
+                find_by_username_short: 'Find by @username...',
+                daily_quests_title: '📋 Daily Quests',
+                daily_quests_sub: 'Complete daily tasks to earn Pulses ⚡',
+                buy_btn: 'Buy',
+                sell_btn: 'Sell',
+                upgrade_btn: '⚡ Upgrade',
+                in_nick_btn: '✓ In Nick',
+                to_nick_btn: 'Wear Badge',
+                no_nick_badge_opt: 'No badge in nickname',
+                active_acc_badge: 'Active',
+                login_acc_btn: 'Log In',
+                private_chat_opened_title: 'Private chat opened',
+                private_chat_opened_sub: 'Send a message, voice note, video circle, sticker or gift!',
+                add_stickerpack_btn: '+ Add Sticker Pack',
+                no_stickerpacks_hint: 'No sticker packs yet. Click "+ New Pack"!',
+                upload_stickers_hint: 'Upload images for stickers',
+                toast_color_reset: 'Profile color reset',
                 search_username_placeholder: 'Search people by @username...',
                 dark_mode_label: 'Dark / Light theme',
                 language_label: 'Language',
@@ -947,7 +1117,7 @@
                 new_pack_btn: '+ New Pack',
                 your_balance: 'Your Balance',
                 pulses_unit: 'Pulses',
-                my_gifts_showcase: 'My Gifts (upgrade or wear in nickname)',
+                my_gifts_showcase: 'My Gifts (upgrade, sell at market rate, or wear in nickname)',
                 bio_label: 'Bio',
                 write_message: 'Message',
                 gifts_collection: 'Gifts Collection',
@@ -998,47 +1168,54 @@
         // Каталог подарков (Телефоны, Пак «🦭 Тюлени», Гаджеты, Коллекция, Люкс, Авто, Космос)
         const GIFT_CATALOG = [
             // Телефоны
-            { id: 'nokia3310', name: 'Nokia 3310', cat: 'phones', basePrice: 15, c1: '#1e3a8a', c2: '#3b82f6' },
-            { id: 'pixel9a', name: 'Pixel 9a', cat: 'phones', basePrice: 35, c1: '#065f46', c2: '#34d399' },
-            { id: 'galaxys25', name: 'Galaxy S25 Ultra', cat: 'phones', basePrice: 55, c1: '#1e293b', c2: '#94a3b8' },
-            { id: 'nothing3', name: 'Nothing Phone (3)', cat: 'phones', basePrice: 70, c1: '#18181b', c2: '#f43f5e' },
-            { id: 'iphone17pro', name: 'iPhone 17 Pro Max', cat: 'phones', basePrice: 85, c1: '#78350f', c2: '#fbbf24' },
-            { id: 'iphoneair', name: 'iPhone Air Glass', cat: 'phones', basePrice: 100, c1: '#0369a1', c2: '#7dd3fc' },
+            { id: 'nokia3310', name: 'Nokia 3310', nameEn: 'Nokia 3310', cat: 'phones', basePrice: 15, c1: '#1e3a8a', c2: '#3b82f6' },
+            { id: 'pixel9a', name: 'Pixel 9a', nameEn: 'Pixel 9a', cat: 'phones', basePrice: 35, c1: '#065f46', c2: '#34d399' },
+            { id: 'galaxys25', name: 'Galaxy S25 Ultra', nameEn: 'Galaxy S25 Ultra', cat: 'phones', basePrice: 55, c1: '#1e293b', c2: '#94a3b8' },
+            { id: 'nothing3', name: 'Nothing Phone (3)', nameEn: 'Nothing Phone (3)', cat: 'phones', basePrice: 70, c1: '#18181b', c2: '#f43f5e' },
+            { id: 'iphone17pro', name: 'iPhone 17 Pro Max', nameEn: 'iPhone 17 Pro Max', cat: 'phones', basePrice: 85, c1: '#78350f', c2: '#fbbf24' },
+            { id: 'iphoneair', name: 'iPhone Air Glass', nameEn: 'iPhone Air Glass', cat: 'phones', basePrice: 100, c1: '#0369a1', c2: '#7dd3fc' },
 
             // Пак «🦭 Тюлени» (7 видов тюленей в векторном стиле)
-            { id: 'seal_nerpa', name: 'Байкальская нерпа', cat: 'seals', basePrice: 40, c1: '#475569', c2: '#cbd5e1' },
-            { id: 'seal_belek', name: 'Белёк (арктический)', cat: 'seals', basePrice: 65, c1: '#e2e8f0', c2: '#ffffff' },
-            { id: 'seal_fur', name: 'Морской котик', cat: 'seals', basePrice: 95, c1: '#292524', c2: '#78716c' },
-            { id: 'seal_spotted', name: 'Пятнистая ларга', cat: 'seals', basePrice: 130, c1: '#64748b', c2: '#f1f5f9' },
-            { id: 'seal_monk', name: 'Тюлень-монах', cat: 'seals', basePrice: 175, c1: '#57534e', c2: '#d6d3d1' },
-            { id: 'seal_walrus', name: 'Королевский морж', cat: 'seals', basePrice: 230, c1: '#7c2d12', c2: '#fdba74' },
-            { id: 'seal_leopard', name: 'Морской леопард', cat: 'seals', basePrice: 310, c1: '#0f172a', c2: '#38bdf8' },
+            { id: 'seal_nerpa', name: 'Байкальская нерпа', nameEn: 'Baikal Nerpa Seal', cat: 'seals', basePrice: 40, c1: '#475569', c2: '#cbd5e1' },
+            { id: 'seal_belek', name: 'Белёк (арктический)', nameEn: 'Arctic Harp Pup', cat: 'seals', basePrice: 65, c1: '#e2e8f0', c2: '#ffffff' },
+            { id: 'seal_fur', name: 'Морской котик', nameEn: 'Fur Seal', cat: 'seals', basePrice: 95, c1: '#292524', c2: '#78716c' },
+            { id: 'seal_spotted', name: 'Пятнистая ларга', nameEn: 'Spotted Larga Seal', cat: 'seals', basePrice: 130, c1: '#64748b', c2: '#f1f5f9' },
+            { id: 'seal_monk', name: 'Тюлень-монах', nameEn: 'Monk Seal', cat: 'seals', basePrice: 175, c1: '#57534e', c2: '#d6d3d1' },
+            { id: 'seal_walrus', name: 'Королевский морж', nameEn: 'Royal Walrus', cat: 'seals', basePrice: 230, c1: '#7c2d12', c2: '#fdba74' },
+            { id: 'seal_leopard', name: 'Морской леопард', nameEn: 'Leopard Seal', cat: 'seals', basePrice: 310, c1: '#0f172a', c2: '#38bdf8' },
 
             // Гаджеты
-            { id: 'airpodsmax', name: 'AirPods Max', cat: 'gadgets', basePrice: 120, c1: '#3730a3', c2: '#818cf8' },
-            { id: 'watchultra', name: 'Watch Ultra 3', cat: 'gadgets', basePrice: 145, c1: '#c2410c', c2: '#fb923c' },
-            { id: 'steamdeck', name: 'Steam Deck OLED', cat: 'gadgets', basePrice: 180, c1: '#0f172a', c2: '#38bdf8' },
-            { id: 'visionpro', name: 'Vision Pro VR', cat: 'gadgets', basePrice: 240, c1: '#312e81', c2: '#c084fc' },
-            { id: 'macbookpro', name: 'MacBook Pro M4', cat: 'gadgets', basePrice: 300, c1: '#1e293b', c2: '#cbd5e1' },
+            { id: 'airpodsmax', name: 'AirPods Max', nameEn: 'AirPods Max', cat: 'gadgets', basePrice: 120, c1: '#3730a3', c2: '#818cf8' },
+            { id: 'watchultra', name: 'Watch Ultra 3', nameEn: 'Watch Ultra 3', cat: 'gadgets', basePrice: 145, c1: '#c2410c', c2: '#fb923c' },
+            { id: 'steamdeck', name: 'Steam Deck OLED', nameEn: 'Steam Deck OLED', cat: 'gadgets', basePrice: 180, c1: '#0f172a', c2: '#38bdf8' },
+            { id: 'visionpro', name: 'Vision Pro VR', nameEn: 'Vision Pro VR', cat: 'gadgets', basePrice: 240, c1: '#312e81', c2: '#c084fc' },
+            { id: 'macbookpro', name: 'MacBook Pro M4', nameEn: 'MacBook Pro M4', cat: 'gadgets', basePrice: 300, c1: '#1e293b', c2: '#cbd5e1' },
 
             // Люкс
-            { id: 'rolex_daytona', name: 'Rolex Daytona', cat: 'luxury', basePrice: 450, c1: '#92400e', c2: '#fcd34d' },
-            { id: 'diamond_ring', name: 'Кольцо с Бриллиантом', cat: 'luxury', basePrice: 600, c1: '#0284c7', c2: '#bae6fd' },
-            { id: 'gold_crown', name: 'Корона Императора', cat: 'luxury', basePrice: 800, c1: '#b45309', c2: '#fef08a' },
-            { id: 'emerald_cube', name: 'Куб Изумруда', cat: 'luxury', basePrice: 950, c1: '#065f46', c2: '#6ee7b7' },
-            { id: 'ruby_dragon', name: 'Рубиновый Сердце-Кристалл', cat: 'luxury', basePrice: 1200, c1: '#9f1239', c2: '#fda4af' },
+            { id: 'rolex_daytona', name: 'Rolex Daytona', nameEn: 'Rolex Daytona', cat: 'luxury', basePrice: 450, c1: '#92400e', c2: '#fcd34d' },
+            { id: 'diamond_ring', name: 'Кольцо с Бриллиантом', nameEn: 'Diamond Ring', cat: 'luxury', basePrice: 600, c1: '#0284c7', c2: '#bae6fd' },
+            { id: 'gold_crown', name: 'Корона Императора', nameEn: 'Emperor Crown', cat: 'luxury', basePrice: 800, c1: '#b45309', c2: '#fef08a' },
+            { id: 'emerald_cube', name: 'Куб Изумруда', nameEn: 'Emerald Cube', cat: 'luxury', basePrice: 950, c1: '#065f46', c2: '#6ee7b7' },
+            { id: 'ruby_dragon', name: 'Рубиновый Сердце-Кристалл', nameEn: 'Ruby Heart Crystal', cat: 'luxury', basePrice: 1200, c1: '#9f1239', c2: '#fda4af' },
 
             // Авто и Джеты
-            { id: 'porsche911', name: 'Porsche 911 GT3', cat: 'auto', basePrice: 1500, c1: '#b91c1c', c2: '#fca5a5' },
-            { id: 'lambo_rev', name: 'Lamborghini Revuelto', cat: 'auto', basePrice: 2000, c1: '#ca8a04', c2: '#fef08a' },
-            { id: 'super_yacht', name: 'Мега-Яхта', cat: 'auto', basePrice: 3200, c1: '#0f766e', c2: '#5eead4' },
-            { id: 'private_jet', name: 'Бизнес-Джет G700', cat: 'auto', basePrice: 3800, c1: '#3730a3', c2: '#c7d2fe' },
+            { id: 'porsche911', name: 'Porsche 911 GT3', nameEn: 'Porsche 911 GT3', cat: 'auto', basePrice: 1500, c1: '#b91c1c', c2: '#fca5a5' },
+            { id: 'lambo_rev', name: 'Lamborghini Revuelto', nameEn: 'Lamborghini Revuelto', cat: 'auto', basePrice: 2000, c1: '#ca8a04', c2: '#fef08a' },
+            { id: 'super_yacht', name: 'Мега-Яхта', nameEn: 'Mega Yacht', cat: 'auto', basePrice: 3200, c1: '#0f766e', c2: '#5eead4' },
+            { id: 'private_jet', name: 'Бизнес-Джет G700', nameEn: 'Private Jet G700', cat: 'auto', basePrice: 3800, c1: '#3730a3', c2: '#c7d2fe' },
 
             // Космос
-            { id: 'mars_base', name: 'Планета Марс', cat: 'space', basePrice: 4100, c1: '#9a3412', c2: '#fdba74' },
-            { id: 'starship', name: 'Ракета Starship', cat: 'space', basePrice: 4400, c1: '#334155', c2: '#f8fafc' },
-            { id: 'infinity_core', name: 'Ядро Вселенной', cat: 'space', basePrice: 5000, c1: '#86198f', c2: '#fde047' }
+            { id: 'mars_base', name: 'Планета Марс', nameEn: 'Planet Mars', cat: 'space', basePrice: 4100, c1: '#9a3412', c2: '#fdba74' },
+            { id: 'starship', name: 'Ракета Starship', nameEn: 'Starship Rocket', cat: 'space', basePrice: 4400, c1: '#334155', c2: '#f8fafc' },
+            { id: 'infinity_core', name: 'Ядро Вселенной', nameEn: 'Infinity Core', cat: 'space', basePrice: 5000, c1: '#86198f', c2: '#fde047' }
         ];
+
+        function getGiftName(g) {
+            if (!g) return '';
+            return state.lang === 'en' ? (g.nameEn || g.name) : g.name;
+        }
+        window.getGiftName = getGiftName;
+        window.t = t;
 
         const UPGRADE_TIERS = [
             { nameRu: 'Обычный', nameEn: 'Common', cls: 'tier-0' },
@@ -1049,21 +1226,21 @@
         ];
 
         const PROFILE_DECORATIONS = [
-            { id: 'garland', name: '🎄 Гирлянда' },
-            { id: 'balloons', name: '🎈 Воздушные шарики' },
-            { id: 'trees', name: '🌲 Новогодние ёлки' },
-            { id: 'snow', name: '❄️ Снегопад' },
-            { id: 'stars', name: '✨ Звёздное сияние' },
-            { id: 'neon', name: '🔮 Неоновая рамка' }
+            { id: 'garland', name: '🎄 Гирлянда', nameEn: '🎄 Garland' },
+            { id: 'balloons', name: '🎈 Воздушные шарики', nameEn: '🎈 Balloons' },
+            { id: 'trees', name: '🌲 Новогодние ёлки', nameEn: '🌲 Pine Trees' },
+            { id: 'snow', name: '❄️ Снегопад', nameEn: '❄️ Snowfall' },
+            { id: 'stars', name: '✨ Звёздное сияние', nameEn: '✨ Star Glow' },
+            { id: 'neon', name: '🔮 Неоновая рамка', nameEn: '🔮 Neon Frame' }
         ];
 
         const BANNER_PRESETS = [
-            { id: '', label: 'Стандарт', css: 'linear-gradient(135deg, #6366f1, #ec4899)' },
-            { id: 'linear-gradient(135deg, #0ea5e9, #10b981)', label: 'Океан', css: 'linear-gradient(135deg, #0ea5e9, #10b981)' },
-            { id: 'linear-gradient(135deg, #f59e0b, #ef4444)', label: 'Закат', css: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
-            { id: 'linear-gradient(135deg, #1e1b4b, #7c3aed)', label: 'Космос', css: 'linear-gradient(135deg, #1e1b4b, #7c3aed)' },
-            { id: 'linear-gradient(135deg, #064e3b, #059669)', label: 'Изумруд', css: 'linear-gradient(135deg, #064e3b, #059669)' },
-            { id: 'linear-gradient(135deg, #18181b, #52525b)', label: 'Графит', css: 'linear-gradient(135deg, #18181b, #52525b)' }
+            { id: '', label: 'Стандарт', labelEn: 'Default', css: 'linear-gradient(135deg, #6366f1, #ec4899)' },
+            { id: 'linear-gradient(135deg, #0ea5e9, #10b981)', label: 'Океан', labelEn: 'Ocean', css: 'linear-gradient(135deg, #0ea5e9, #10b981)' },
+            { id: 'linear-gradient(135deg, #f59e0b, #ef4444)', label: 'Закат', labelEn: 'Sunset', css: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
+            { id: 'linear-gradient(135deg, #1e1b4b, #7c3aed)', label: 'Космос', labelEn: 'Space', css: 'linear-gradient(135deg, #1e1b4b, #7c3aed)' },
+            { id: 'linear-gradient(135deg, #064e3b, #059669)', label: 'Изумруд', labelEn: 'Emerald', css: 'linear-gradient(135deg, #064e3b, #059669)' },
+            { id: 'linear-gradient(135deg, #18181b, #52525b)', label: 'Графит', labelEn: 'Graphite', css: 'linear-gradient(135deg, #18181b, #52525b)' }
         ];
 
         const EMOJI_CATEGORIES = {
@@ -1176,6 +1353,7 @@
             box.appendChild(el);
             setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
         }
+        window.showToast = showToast;
 
         function playTone(freq = 540, dur = 0.08, type = 'sine', vol = 0.06) {
             try {
@@ -1732,7 +1910,7 @@
                             <p class="text-[11px] font-mono text-slate-400">@${escapeHTML(acc.login)}</p>
                         </div>
                     </div>
-                    <span class="px-3 py-1.5 rounded-xl bg-accent text-white text-[11px] font-bold">Войти</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-accent text-white text-[11px] font-bold">${t('login_acc_btn')}</span>
                 </div>
             `).join('');
         }
@@ -2107,7 +2285,7 @@
 
                 html += `<div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-accent">${t('search_global_header')}</div>`;
                 if (matches.length === 0) {
-                    html += `<div class="text-center py-6 text-xs text-slate-400">Никого не найдено по запросу «${escapeHTML(rawQ)}»</div>`;
+                    html += `<div class="text-center py-6 text-xs text-slate-400">${state.lang === 'en' ? 'No users found for' : 'Никого не найдено по запросу'} «${escapeHTML(rawQ)}»</div>`;
                 } else {
                     html += matches.map(u => `
                         <div class="p-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-between gap-2 transition">
@@ -2328,8 +2506,8 @@
                     container.innerHTML = `
                         <div class="h-full flex flex-col items-center justify-center text-center p-6 opacity-80">
                             <div class="text-4xl mb-2">✨</div>
-                            <p class="text-sm font-bold">Приватный диалог открыт</p>
-                            <p class="text-xs text-slate-400 max-w-xs mt-1">Отправьте сообщение, голосовое, видеокружок, стикер или подарок!</p>
+                            <p class="text-sm font-bold">${t('private_chat_opened_title')}</p>
+                            <p class="text-xs text-slate-400 max-w-xs mt-1">${t('private_chat_opened_sub')}</p>
                         </div>
                     `;
                 }
@@ -2367,7 +2545,7 @@
                     bodyHTML = `
                         <div class="text-center">
                             <img src="${m.mediaUrl}" class="w-28 h-28 object-contain mx-auto">
-                            ${m.packObj ? `<button type="button" onclick='saveSharedStickerPack(${packJSON})' class="mt-1 px-2.5 py-1 rounded-xl bg-accent-soft text-accent text-[10px] font-bold">+ Добавить стикерпак</button>` : ''}
+                            ${m.packObj ? `<button type="button" onclick='saveSharedStickerPack(${packJSON})' class="mt-1 px-2.5 py-1 rounded-xl bg-accent-soft text-accent text-[10px] font-bold">${t('add_stickerpack_btn')}</button>` : ''}
                         </div>
                     `;
                 } else if (m.type === 'gift') {
@@ -2375,7 +2553,7 @@
                     bodyHTML = `
                         <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-center min-w-[175px]">
                             ${renderGiftVectorSVG(g, 'w-16 h-16')}
-                            <p class="text-xs font-extrabold mt-1.5">🎁 ${escapeHTML(g.name)}</p>
+                            <p class="text-xs font-extrabold mt-1.5">🎁 ${escapeHTML(getGiftName(g))}</p>
                             <p class="text-[11px] text-amber-600 dark:text-amber-400 font-bold">${m.giftPrice || g.basePrice} ⚡</p>
                             ${m.text ? `<p class="text-xs mt-1 italic opacity-90">«${escapeHTML(m.text)}»</p>` : ''}
                         </div>
@@ -2525,6 +2703,375 @@
         };
 
         // =========================================================
+        // ЭМОДЗИ, КОНСТРУКТОР СТИКЕРПАКОВ И ОТПРАВКА МЕДИА
+        // =========================================================
+        window.toggleEmojiDrawer = function(forceState) {
+            const drawer = document.getElementById('emoji-sticker-drawer');
+            if (!drawer) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !shouldOpen);
+            if (shouldOpen) {
+                renderEmojiDrawerContent();
+                renderStickerDrawerContent();
+            }
+        };
+
+        window.switchDrawerTab = function(tab) {
+            const isEmoji = tab === 'emojis';
+            document.getElementById('drawer-emojis-content').classList.toggle('hidden', !isEmoji);
+            document.getElementById('drawer-stickers-content').classList.toggle('hidden', isEmoji);
+            document.getElementById('drawer-tab-emojis').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${isEmoji ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+            document.getElementById('drawer-tab-stickers').className = `px-3 py-1.5 rounded-xl text-xs font-bold ${!isEmoji ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+            if (isEmoji) renderEmojiDrawerContent();
+            else renderStickerDrawerContent();
+        };
+
+        function renderEmojiDrawerContent() {
+            const catBar = document.getElementById('emoji-categories-bar');
+            const grid = document.getElementById('emoji-grid');
+            if (!catBar || !grid) return;
+
+            const cats = state.lang === 'en' ? [
+                { id: 'smileys', label: '😀 Smileys' },
+                { id: 'gestures', label: '👋 Gestures' },
+                { id: 'animals', label: '🦭 Animals' },
+                { id: 'food', label: '🍕 Food' },
+                { id: 'objects', label: '⚡ Objects' }
+            ] : [
+                { id: 'smileys', label: '😀 Смайлы' },
+                { id: 'gestures', label: '👋 Жесты' },
+                { id: 'animals', label: '🦭 Животные' },
+                { id: 'food', label: '🍕 Еда' },
+                { id: 'objects', label: '⚡ Объекты' }
+            ];
+
+            catBar.innerHTML = cats.map(c => `
+                <button type="button" onclick="selectEmojiCategory('${c.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeEmojiCategory === c.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${c.label}</button>
+            `).join('');
+
+            const list = EMOJI_CATEGORIES[state.activeEmojiCategory] || EMOJI_CATEGORIES.smileys;
+            grid.innerHTML = list.map(em => `
+                <button type="button" onclick="insertEmojiToInput('${em}')" class="w-8 h-8 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center transition">${em}</button>
+            `).join('');
+        }
+
+        window.selectEmojiCategory = function(catId) {
+            state.activeEmojiCategory = catId;
+            renderEmojiDrawerContent();
+        };
+
+        window.insertEmojiToInput = function(em) {
+            const inp = document.getElementById('message-input');
+            if (!inp) return;
+            inp.value += em;
+            inp.focus();
+        };
+
+        function renderStickerDrawerContent() {
+            const tabs = document.getElementById('sticker-packs-tabs');
+            const grid = document.getElementById('sticker-grid');
+            if (!tabs || !grid) return;
+
+            if (state.stickerPacks.length === 0) {
+                tabs.innerHTML = '';
+                grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-6">${t('no_stickerpacks_hint')}</p>`;
+                return;
+            }
+
+            if (!state.activeStickerPackId || !state.stickerPacks.some(p => p.id === state.activeStickerPackId)) {
+                state.activeStickerPackId = state.stickerPacks[0].id;
+            }
+
+            tabs.innerHTML = state.stickerPacks.map(p => `
+                <button type="button" onclick="selectStickerPackTab('${p.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${p.id === state.activeStickerPackId ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${escapeHTML(p.title)}</button>
+            `).join('');
+
+            const activePack = state.stickerPacks.find(p => p.id === state.activeStickerPackId) || state.stickerPacks[0];
+            grid.innerHTML = (activePack.stickers || []).map((stUrl, idx) => `
+                <button type="button" onclick="sendStickerFromPack('${activePack.id}', ${idx})" class="p-1.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center">
+                    <img src="${stUrl}" alt="Sticker" class="w-16 h-16 object-contain">
+                </button>
+            `).join('');
+        }
+
+        window.selectStickerPackTab = function(packId) {
+            state.activeStickerPackId = packId;
+            renderStickerDrawerContent();
+        };
+
+        window.sendStickerFromPack = async function(packId, stickerIndex) {
+            const pack = state.stickerPacks.find(p => p.id === packId);
+            if (!pack || !pack.stickers[stickerIndex]) return;
+            toggleEmojiDrawer(false);
+            await sendMessagePayload({
+                type: 'sticker',
+                mediaUrl: pack.stickers[stickerIndex],
+                packObj: pack
+            });
+        };
+
+        window.saveSharedStickerPack = async function(packObj) {
+            if (!packObj || !packObj.id) return;
+            if (state.stickerPacks.some(p => p.id === packObj.id)) {
+                showToast('Этот стикерпак уже есть у вас!', 'info');
+                return;
+            }
+            state.stickerPacks.push(packObj);
+            state.activeStickerPackId = packObj.id;
+            saveStickerPacksToStorage();
+            if (state.currentUser) {
+                await updateDoc(doc(db, 'users', state.currentUser.id), {
+                    stickerPacks: arrayUnion(packObj)
+                }).catch(() => {});
+            }
+            showToast(`Стикерпак «${packObj.title}» добавлен!`, 'success');
+        };
+
+        window.openStickerCreatorModal = function() {
+            state.draftStickers = [];
+            document.getElementById('new-pack-title').value = '';
+            document.getElementById('draft-stickers-preview').innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-5">${t('upload_stickers_hint')}</p>`;
+            document.getElementById('sticker-creator-modal').classList.remove('hidden');
+        };
+
+        window.closeStickerCreatorModal = function() {
+            document.getElementById('sticker-creator-modal').classList.add('hidden');
+        };
+
+        window.handleStickerImagesUpload = async function(event) {
+            const files = Array.from(event.target.files || []).slice(0, 12 - state.draftStickers.length);
+            if (files.length === 0) return;
+            for (const f of files) {
+                try {
+                    const dataUrl = await compressImageFile(f, 220, 0.85);
+                    state.draftStickers.push(dataUrl);
+                } catch (e) {}
+            }
+            const preview = document.getElementById('draft-stickers-preview');
+            preview.innerHTML = state.draftStickers.map((src, idx) => `
+                <div class="relative bg-white/60 dark:bg-slate-800 rounded-xl p-1 flex items-center justify-center">
+                    <img src="${src}" class="w-14 h-14 object-contain">
+                    <button type="button" onclick="removeDraftSticker(${idx})" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold">✕</button>
+                </div>
+            `).join('');
+        };
+
+        window.removeDraftSticker = function(idx) {
+            state.draftStickers.splice(idx, 1);
+            const preview = document.getElementById('draft-stickers-preview');
+            if (state.draftStickers.length === 0) {
+                preview.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-5">Загрузите картинки для стикеров</p>`;
+            } else {
+                preview.innerHTML = state.draftStickers.map((src, i) => `
+                    <div class="relative bg-white/60 dark:bg-slate-800 rounded-xl p-1 flex items-center justify-center">
+                        <img src="${src}" class="w-14 h-14 object-contain">
+                        <button type="button" onclick="removeDraftSticker(${i})" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold">✕</button>
+                    </div>
+                `).join('');
+            }
+        };
+
+        window.saveNewStickerPack = async function() {
+            const title = document.getElementById('new-pack-title').value.trim();
+            if (!title) { showToast('Введите название стикерпака', 'error'); return; }
+            if (state.draftStickers.length === 0) { showToast('Добавьте хотя бы 1 картинку', 'error'); return; }
+
+            const newPack = {
+                id: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                title,
+                stickers: [...state.draftStickers]
+            };
+            state.stickerPacks.push(newPack);
+            state.activeStickerPackId = newPack.id;
+            saveStickerPacksToStorage();
+
+            if (state.currentUser) {
+                await updateDoc(doc(db, 'users', state.currentUser.id), {
+                    stickerPacks: arrayUnion(newPack)
+                }).catch(() => {});
+            }
+
+            closeStickerCreatorModal();
+            renderStickerDrawerContent();
+            showToast(`Стикерпак «${title}» создан!`, 'success');
+        };
+
+        window.handleMediaAttachment = async function(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+
+            if (file.type.startsWith('image/')) {
+                try {
+                    const dataUrl = await compressImageFile(file, 720, 0.8);
+                    await sendMessagePayload({ type: 'photo', mediaUrl: dataUrl });
+                } catch (e) {
+                    showToast('Не удалось отправить фото', 'error');
+                }
+            } else if (file.type.startsWith('video/')) {
+                if (file.size > 4 * 1024 * 1024) {
+                    showToast('Видео должно быть до 4 МБ для быстрой облачной отправки', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    await sendMessagePayload({ type: 'video', mediaUrl: reader.result });
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // =========================================================
+        // ГОЛОСОВЫЕ СООБЩЕНИЯ И ВИДЕОКРУЖКИ
+        // =========================================================
+        window.startVoiceRecording = async function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Микрофон не поддерживается в этом браузере', 'error');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.voiceChunks = [];
+                state.voiceSeconds = 0;
+                const recorder = new MediaRecorder(stream);
+                state.voiceRecorder = recorder;
+
+                recorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) state.voiceChunks.push(ev.data);
+                };
+
+                recorder.start();
+                document.getElementById('message-form').classList.add('hidden');
+                document.getElementById('voice-recording-bar').classList.remove('hidden');
+                document.getElementById('voice-timer').textContent = '00:00';
+
+                clearInterval(state.voiceTimerInt);
+                state.voiceTimerInt = setInterval(() => {
+                    state.voiceSeconds++;
+                    const m = String(Math.floor(state.voiceSeconds / 60)).padStart(2, '0');
+                    const s = String(state.voiceSeconds % 60).padStart(2, '0');
+                    document.getElementById('voice-timer').textContent = `${m}:${s}`;
+                    if (state.voiceSeconds >= 60) finishAndSendVoice();
+                }, 1000);
+            } catch (err) {
+                showToast('Нет доступа к микрофону', 'error');
+            }
+        };
+
+        window.cancelVoiceRecording = function() {
+            clearInterval(state.voiceTimerInt);
+            if (state.voiceRecorder) {
+                try {
+                    state.voiceRecorder.stream.getTracks().forEach(tr => tr.stop());
+                    if (state.voiceRecorder.state !== 'inactive') state.voiceRecorder.stop();
+                } catch (e) {}
+                state.voiceRecorder = null;
+            }
+            state.voiceChunks = [];
+            document.getElementById('voice-recording-bar').classList.add('hidden');
+            document.getElementById('message-form').classList.remove('hidden');
+        };
+
+        window.finishAndSendVoice = function() {
+            clearInterval(state.voiceTimerInt);
+            const recorder = state.voiceRecorder;
+            if (!recorder) return;
+
+            recorder.onstop = () => {
+                const blob = new Blob(state.voiceChunks, { type: recorder.mimeType || 'audio/webm' });
+                const reader = new FileReader();
+                reader.onloadend = async () => {
+                    await sendMessagePayload({ type: 'voice', mediaUrl: reader.result });
+                };
+                reader.readAsDataURL(blob);
+                recorder.stream.getTracks().forEach(tr => tr.stop());
+            };
+
+            if (recorder.state !== 'inactive') recorder.stop();
+            state.voiceRecorder = null;
+            document.getElementById('voice-recording-bar').classList.add('hidden');
+            document.getElementById('message-form').classList.remove('hidden');
+        };
+
+        window.openCircleRecorderModal = async function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Камера не поддерживается в этом браузере', 'error');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 320, facingMode: 'user' },
+                    audio: true
+                });
+                state.circleStream = stream;
+                state.circleChunks = [];
+                state.circleSeconds = 0;
+
+                const preview = document.getElementById('circle-preview-video');
+                preview.srcObject = stream;
+
+                const recorder = new MediaRecorder(stream);
+                state.circleRecorder = recorder;
+                recorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) state.circleChunks.push(ev.data);
+                };
+                recorder.start();
+
+                document.getElementById('circle-timer').textContent = '00:00 / 00:15';
+                document.getElementById('circle-recorder-modal').classList.remove('hidden');
+
+                clearInterval(state.circleTimerInt);
+                state.circleTimerInt = setInterval(() => {
+                    state.circleSeconds++;
+                    const s = String(state.circleSeconds).padStart(2, '0');
+                    document.getElementById('circle-timer').textContent = `00:${s} / 00:15`;
+                    if (state.circleSeconds >= 15) finishAndSendCircle();
+                }, 1000);
+            } catch (err) {
+                showToast('Нет доступа к камере или микрофону', 'error');
+            }
+        };
+
+        window.closeCircleRecorderModal = function() {
+            clearInterval(state.circleTimerInt);
+            if (state.circleRecorder && state.circleRecorder.state !== 'inactive') {
+                try { state.circleRecorder.stop(); } catch (e) {}
+            }
+            if (state.circleStream) {
+                state.circleStream.getTracks().forEach(tr => tr.stop());
+                state.circleStream = null;
+            }
+            state.circleRecorder = null;
+            state.circleChunks = [];
+            document.getElementById('circle-recorder-modal').classList.add('hidden');
+        };
+
+        window.finishAndSendCircle = function() {
+            clearInterval(state.circleTimerInt);
+            const recorder = state.circleRecorder;
+            const stream = state.circleStream;
+            if (!recorder) {
+                closeCircleRecorderModal();
+                return;
+            }
+
+            recorder.onstop = () => {
+                const blob = new Blob(state.circleChunks, { type: recorder.mimeType || 'video/webm' });
+                const reader = new FileReader();
+                reader.onloadend = async () => {
+                    await sendMessagePayload({ type: 'circle', mediaUrl: reader.result });
+                };
+                reader.readAsDataURL(blob);
+                if (stream) stream.getTracks().forEach(tr => tr.stop());
+            };
+
+            if (recorder.state !== 'inactive') recorder.stop();
+            state.circleRecorder = null;
+            state.circleStream = null;
+            document.getElementById('circle-recorder-modal').classList.add('hidden');
+        };
+
+        // =========================================================
         // МАГАЗИН ВЕКТОРНЫХ ПОДАРКОВ, БИРЖЕВОЙ КУРС И РУЛЕТКА УЛУЧШЕНИЯ
         // =========================================================
         function getDynamicGiftPrice(giftObj) {
@@ -2554,12 +3101,21 @@
 
             const sel = document.getElementById('gift-recipient-select');
             const others = state.allUsers.filter(u => u.id !== state.currentUser.id);
-            sel.innerHTML = `<option value="${state.currentUser.id}">Себе (${escapeHTML(state.currentUser.name)})</option>` +
+            const selfLabel = state.lang === 'en' ? 'Myself' : 'Себе';
+            sel.innerHTML = `<option value="${state.currentUser.id}">${selfLabel} (${escapeHTML(state.currentUser.name)})</option>` +
                 others.map(u => `<option value="${u.id}">${escapeHTML(u.name)} (@${escapeHTML(u.login)})</option>`).join('');
 
             if (preselectUid) sel.value = preselectUid;
 
-            const cats = [
+            const cats = state.lang === 'en' ? [
+                { id: 'all', label: `All (${GIFT_CATALOG.length})` },
+                { id: 'seals', label: '🦭 Seals' },
+                { id: 'phones', label: '📱 Phones' },
+                { id: 'gadgets', label: '🎧 Gadgets' },
+                { id: 'luxury', label: '👑 Luxury' },
+                { id: 'auto', label: '🏎️ Auto & Jets' },
+                { id: 'space', label: '🚀 Space' }
+            ] : [
                 { id: 'all', label: `Все (${GIFT_CATALOG.length})` },
                 { id: 'seals', label: '🦭 Тюлени' },
                 { id: 'phones', label: '📱 Телефоны' },
@@ -2601,13 +3157,13 @@
                     <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-transparent hover:border-accent flex flex-col justify-between text-center transition">
                         <div>
                             ${renderGiftVectorSVG(g, 'w-16 h-16')}
-                            <p class="text-xs font-extrabold mt-2 truncate">${escapeHTML(g.name)}</p>
+                            <p class="text-xs font-extrabold mt-2 truncate">${escapeHTML(getGiftName(g))}</p>
                             <p class="text-xs font-black text-amber-600 dark:text-amber-400 mt-0.5">
                                 ${price} ⚡
                                 ${trendHTML}
                             </p>
                         </div>
-                        <button type="button" onclick="buyAndSendGift('${g.id}')" class="mt-2.5 w-full py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm hover:opacity-90">Купить</button>
+                        <button type="button" onclick="buyAndSendGift('${g.id}')" class="mt-2.5 w-full py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-sm hover:opacity-90">${t('buy_btn')}</button>
                     </div>
                 `;
             }).join('');
@@ -2753,7 +3309,9 @@
             state.isSpinning = false;
 
             const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
-            document.getElementById('upgrade-subtitle').textContent = `${g.name}: ${UPGRADE_TIERS[curTier].nameRu} → ${UPGRADE_TIERS[curTier + 1].nameRu}`;
+            const tierNameCur = state.lang === 'en' ? UPGRADE_TIERS[curTier].nameEn : UPGRADE_TIERS[curTier].nameRu;
+            const tierNameNext = state.lang === 'en' ? UPGRADE_TIERS[curTier + 1].nameEn : UPGRADE_TIERS[curTier + 1].nameRu;
+            document.getElementById('upgrade-subtitle').textContent = `${getGiftName(g)}: ${tierNameCur} → ${tierNameNext}`;
             selectUpgradeChance(55);
             renderRouletteStrip(g, false);
             document.getElementById('upgrade-modal').classList.remove('hidden');
@@ -2770,9 +3328,12 @@
             [35, 55, 80].forEach(v => {
                 const btn = document.getElementById(`chance-btn-${v}`);
                 btn.className = `px-3.5 py-2.5 rounded-xl text-xs font-bold ${v === pct ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+                btn.textContent = state.lang === 'en' ? `${v}% chance` : `${v}% шанс`;
             });
             const cost = pct === 35 ? 15 : pct === 55 ? 25 : 40;
-            document.getElementById('spin-upgrade-btn').textContent = `Крутить улучшение (${cost} ⚡)`;
+            document.getElementById('spin-upgrade-btn').textContent = state.lang === 'en'
+                ? `Spin Upgrade (${cost} ⚡)`
+                : `Крутить улучшение (${cost} ⚡)`;
         };
 
         function renderRouletteStrip(giftObj, isWin) {
@@ -2780,12 +3341,14 @@
             strip.style.transition = 'none';
             strip.style.transform = 'translateX(0px)';
             const cells = [];
+            const winLbl = state.lang === 'en' ? 'UPGRADE' : 'АПГРЕЙД';
+            const loseLbl = state.lang === 'en' ? 'FAILED' : 'СГОРЕЛ';
             for (let i = 0; i < 40; i++) {
                 const winSlot = i === 32 ? isWin : (Math.random() * 100 < state.upgradeChance);
                 cells.push(`
                     <div class="w-20 h-20 rounded-2xl flex-shrink-0 flex flex-col items-center justify-center border-2 ${winSlot ? 'border-emerald-400 bg-emerald-500/20' : 'border-rose-500/40 bg-rose-500/10'}">
                         ${winSlot ? renderGiftVectorSVG(giftObj, 'w-10 h-10') : '<span class="text-2xl">💥</span>'}
-                        <span class="text-[10px] font-bold mt-1 ${winSlot ? 'text-emerald-300' : 'text-rose-300'}">${winSlot ? 'АПГРЕЙД' : 'СГОРЕЛ'}</span>
+                        <span class="text-[10px] font-bold mt-1 ${winSlot ? 'text-emerald-300' : 'text-rose-300'}">${winSlot ? winLbl : loseLbl}</span>
                     </div>
                 `);
             }
@@ -2905,11 +3468,12 @@
                 gGrid.innerHTML = gifts.map(item => {
                     const g = GIFT_CATALOG.find(cat => cat.id === item.giftId) || GIFT_CATALOG[0];
                     const tierInfo = UPGRADE_TIERS[item.tier || 0];
+                    const tierLabel = state.lang === 'en' ? tierInfo.nameEn : tierInfo.nameRu;
                     return `
                         <div class="p-2 rounded-2xl border-2 ${tierInfo.cls} bg-black/5 dark:bg-white/5 text-center">
                             ${renderGiftVectorSVG(g, 'w-12 h-12')}
-                            <p class="text-[11px] font-bold truncate mt-1">${escapeHTML(g.name)}</p>
-                            <p class="text-[9px] text-slate-400">${tierInfo.nameRu}</p>
+                            <p class="text-[11px] font-bold truncate mt-1">${escapeHTML(getGiftName(g))}</p>
+                            <p class="text-[9px] text-slate-400">${tierLabel}</p>
                         </div>
                     `;
                 }).join('');
@@ -3118,7 +3682,7 @@
                 const active = tName === tab;
                 content.classList.toggle('hidden', !active);
                 if (tName !== 'admin') {
-                    btn.className = `px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0 ${active ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
+                    btn.className = `px-3 py-2 rounded-xl text-xs font-bold flex-1 min-w-[76px] text-center ${active ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}`;
                 }
             });
         };
@@ -3146,19 +3710,20 @@
                 const g = GIFT_CATALOG.find(cat => cat.id === item.giftId) || GIFT_CATALOG[0];
                 const tier = item.tier || 0;
                 const tierInfo = UPGRADE_TIERS[tier];
+                const tierLabel = state.lang === 'en' ? tierInfo.nameEn : tierInfo.nameRu;
                 const isEquipped = state.currentUser?.nickGiftId === g.id;
                 const sellValue = getGiftSellPrice(g, tier);
                 return `
                     <div class="p-2.5 rounded-2xl border-2 ${tierInfo.cls} bg-black/5 dark:bg-white/5 text-center flex flex-col justify-between">
                         <div>
                             ${renderGiftVectorSVG(g, 'w-12 h-12')}
-                            <p class="text-[11px] font-extrabold truncate mt-1">${escapeHTML(g.name)}</p>
-                            <p class="text-[10px] text-slate-400 mb-1.5">${tierInfo.nameRu}</p>
+                            <p class="text-[11px] font-extrabold truncate mt-1">${escapeHTML(getGiftName(g))}</p>
+                            <p class="text-[10px] text-slate-400 mb-1.5">${tierLabel}</p>
                         </div>
                         <div class="space-y-1">
-                            ${tier < 4 ? `<button type="button" onclick="openUpgradeModal(${idx})" class="w-full py-1.5 rounded-xl bg-accent text-white text-[10px] font-bold">⚡ Апгрейд</button>` : '<span class="block text-[10px] font-bold text-amber-500">MAX</span>'}
-                            <button type="button" onclick="equipGiftInNick('${g.id}')" class="w-full py-1.5 rounded-xl text-[10px] font-bold ${isEquipped ? 'bg-emerald-500 text-white' : 'bg-black/10 dark:bg-white/10'}">${isEquipped ? '✓ В нике' : 'В ник'}</button>
-                            <button type="button" onclick="sellOwnedGift(${idx})" class="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold">💰 Продать (${sellValue} ⚡)</button>
+                            ${tier < 4 ? `<button type="button" onclick="openUpgradeModal(${idx})" class="w-full py-1.5 rounded-xl bg-accent text-white text-[10px] font-bold">${t('upgrade_btn')}</button>` : '<span class="block text-[10px] font-bold text-amber-500">MAX</span>'}
+                            <button type="button" onclick="equipGiftInNick('${g.id}')" class="w-full py-1.5 rounded-xl text-[10px] font-bold ${isEquipped ? 'bg-emerald-500 text-white' : 'bg-black/10 dark:bg-white/10'}">${isEquipped ? t('in_nick_btn') : t('to_nick_btn')}</button>
+                            <button type="button" onclick="sellOwnedGift(${idx})" class="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold">💰 ${t('sell_btn')} (${sellValue} ⚡)</button>
                         </div>
                     </div>
                 `;
@@ -3167,8 +3732,8 @@
 
         function renderDecorSettingsUI() {
             document.getElementById('banner-presets-grid').innerHTML = BANNER_PRESETS.map(b => `
-                <button type="button" onclick="state.editBanner='${b.id}'; showToast('Баннер выбран', 'info')" style="background:${b.css}" class="h-12 rounded-2xl text-white text-[11px] font-extrabold shadow-sm flex items-center justify-center">
-                    ${b.label}
+                <button type="button" onclick="state.editBanner='${b.id}'; showToast(state.lang === 'en' ? 'Banner selected' : 'Баннер выбран', 'info')" style="background:${b.css}" class="h-12 rounded-2xl text-white text-[11px] font-extrabold shadow-sm flex items-center justify-center">
+                    ${state.lang === 'en' ? b.labelEn : b.label}
                 </button>
             `).join('');
 
@@ -3176,7 +3741,7 @@
                 const active = state.editDecorations.includes(d.id);
                 return `
                     <button type="button" onclick="toggleEditDecoration('${d.id}')" class="p-2.5 rounded-2xl border text-left text-xs font-bold transition ${active ? 'border-accent bg-accent-soft text-accent' : 'border-transparent bg-black/5 dark:bg-white/5'}">
-                        ${d.name}
+                        ${state.lang === 'en' ? d.nameEn : d.name}
                     </button>
                 `;
             }).join('');
@@ -3184,10 +3749,10 @@
             const ownedGifts = Array.isArray(state.currentUser?.gifts) ? state.currentUser.gifts : [];
             const uniqueIds = Array.from(new Set(ownedGifts.map(g => g.giftId)));
             const sel = document.getElementById('edit-nick-gift-select');
-            sel.innerHTML = `<option value="">Без значка в нике</option>` +
+            sel.innerHTML = `<option value="">${t('no_nick_badge_opt')}</option>` +
                 uniqueIds.map(gid => {
                     const g = GIFT_CATALOG.find(item => item.id === gid);
-                    return g ? `<option value="${g.id}">${escapeHTML(g.name)}</option>` : '';
+                    return g ? `<option value="${g.id}">${escapeHTML(getGiftName(g))}</option>` : '';
                 }).join('');
             sel.value = state.editNickGiftId || '';
         }
@@ -3212,10 +3777,10 @@
         // ЕЖЕДНЕВНЫЕ ЗАДАНИЯ ВМЕСТО КНОПКИ БОНУСА
         // =========================================================
         const DAILY_QUEST_DEFS = [
-            { id: 'daily_login', key: 'login_days', title: 'Ежедневный вход в Пульс', desc: 'Зайдите в мессенджер сегодня', target: 1, reward: 30 },
-            { id: 'send_10_msgs', key: 'messages_sent', title: 'Активный собеседник', desc: 'Отправьте 10 сообщений в чаты или Избранное', target: 10, reward: 65 },
-            { id: 'send_3_media', key: 'media_sent', title: 'Медиа-мастер', desc: 'Отправьте 3 фото, голосовых, кружка или стикера', target: 3, reward: 50 },
-            { id: 'buy_1_gift', key: 'gifts_bought', title: 'Коллекционер рынка', desc: 'Купите 1 подарок в магазине (себе или другу)', target: 1, reward: 80 }
+            { id: 'daily_login', key: 'login_days', title: 'Ежедневный вход в Пульс', titleEn: 'Daily Login to Pulse', desc: 'Зайдите в мессенджер сегодня', descEn: 'Open the messenger today', target: 1, reward: 30 },
+            { id: 'send_10_msgs', key: 'messages_sent', title: 'Активный собеседник', titleEn: 'Active Chatter', desc: 'Отправьте 10 сообщений в чаты или Избранное', descEn: 'Send 10 messages in chats or Saved Messages', target: 10, reward: 65 },
+            { id: 'send_3_media', key: 'media_sent', title: 'Медиа-мастер', titleEn: 'Media Master', desc: 'Отправьте 3 фото, голосовых, кружка или стикера', descEn: 'Send 3 photos, voice notes, circles, or stickers', target: 3, reward: 50 },
+            { id: 'buy_1_gift', key: 'gifts_bought', title: 'Коллекционер рынка', titleEn: 'Market Collector', desc: 'Купите 1 подарок в магазине (себе или другу)', descEn: 'Buy 1 gift in the shop (for yourself or a friend)', target: 1, reward: 80 }
         ];
 
         function getTodayDateKey() {
@@ -3267,9 +3832,9 @@
 
                 let actionBtn = '';
                 if (isClaimed) {
-                    actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">✓ Получено</span>`;
+                    actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">${state.lang === 'en' ? '✓ Claimed' : '✓ Получено'}</span>`;
                 } else if (isReady) {
-                    actionBtn = `<button type="button" onclick="claimDailyQuestReward('${q.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm animate-pulse">Забрать +${q.reward} ⚡</button>`;
+                    actionBtn = `<button type="button" onclick="claimDailyQuestReward('${q.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm animate-pulse">${state.lang === 'en' ? 'Claim' : 'Забрать'} +${q.reward} ⚡</button>`;
                 } else {
                     actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-slate-400 text-xs font-bold">${cur} / ${q.target}</span>`;
                 }
@@ -3278,8 +3843,8 @@
                     <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border ${isReady ? 'border-amber-500/50' : 'border-transparent'} space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <p class="text-xs font-extrabold">${q.title}</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">${q.desc}</p>
+                                <p class="text-xs font-extrabold">${state.lang === 'en' ? q.titleEn : q.title}</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">${state.lang === 'en' ? q.descEn : q.desc}</p>
                             </div>
                             <div class="flex-shrink-0">${actionBtn}</div>
                         </div>
@@ -3356,8 +3921,8 @@
                             </div>
                         </div>
                         ${isCurrent
-                            ? '<span class="text-[11px] font-bold text-emerald-500 px-2.5 py-1 rounded-xl bg-emerald-500/15">Активен</span>'
-                            : `<button type="button" onclick="closeSettingsModal(); quickLoginSavedAccount('${acc.id}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold">Войти</button>`
+                            ? `<span class="text-[11px] font-bold text-emerald-500 px-2.5 py-1 rounded-xl bg-emerald-500/15">${t('active_acc_badge')}</span>`
+                            : `<button type="button" onclick="closeSettingsModal(); quickLoginSavedAccount('${acc.id}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold">${t('login_acc_btn')}</button>`
                         }
                     </div>
                 `;
@@ -3369,8 +3934,8 @@
             const userSel = document.getElementById('admin-target-user');
             userSel.innerHTML = state.allUsers.map(u => `<option value="${u.id}">${escapeHTML(u.name)} (@${escapeHTML(u.login)})</option>`).join('');
 
-            document.getElementById('admin-gift-select').innerHTML = GIFT_CATALOG.map(g => `<option value="${g.id}">${escapeHTML(g.name)}</option>`).join('');
-            document.getElementById('admin-decor-select').innerHTML = PROFILE_DECORATIONS.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+            document.getElementById('admin-gift-select').innerHTML = GIFT_CATALOG.map(g => `<option value="${g.id}">${escapeHTML(getGiftName(g))}</option>`).join('');
+            document.getElementById('admin-decor-select').innerHTML = PROFILE_DECORATIONS.map(d => `<option value="${d.id}">${state.lang === 'en' ? d.nameEn : d.name}</option>`).join('');
             syncAdminTargetState();
         }
 

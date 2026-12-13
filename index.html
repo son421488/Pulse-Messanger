@@ -163,6 +163,16 @@
         /* Безопасные отступы для смартфонов */
         .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
         .safe-top { padding-top: max(0.65rem, env(safe-area-inset-top)); }
+
+        /* Подсветка сообщения при переходе по цитате */
+        @keyframes replyHighlightPulse {
+            0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.65); transform: scale(1.015); }
+            70% { box-shadow: 0 0 0 10px rgba(var(--accent-rgb), 0); transform: scale(1); }
+            100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); transform: scale(1); }
+        }
+        .msg-highlight-pulse {
+            animation: replyHighlightPulse 1.35s ease-out;
+        }
     </style>
 </head>
 <body class="style-material text-slate-800 dark:text-slate-100 flex items-center justify-center p-0 sm:p-3 md:p-5 transition-colors duration-300">
@@ -359,6 +369,17 @@
 
                 <!-- Лента сообщений -->
                 <div id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-2.5"></div>
+
+                <!-- Плашка ответа на сообщение (Reply) -->
+                <div id="reply-preview-bar" class="hidden px-3 py-2 border-t border-slate-200/60 dark:border-slate-700/50 surface-panel flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1 border-l-4 border-accent pl-2.5">
+                        <div class="min-w-0 flex-1">
+                            <p id="reply-preview-author" class="text-[11px] font-extrabold text-accent truncate">Автор</p>
+                            <p id="reply-preview-text" class="text-xs text-slate-500 dark:text-slate-400 truncate">Текст сообщения</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cancelReplyToMessage()" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-rose-500/15 hover:text-rose-500 flex items-center justify-center text-xs font-bold flex-shrink-0 transition" title="Отменить ответ">✕</button>
+                </div>
 
                 <!-- Индикатор печати -->
                 <div id="typing-indicator" class="hidden px-4 py-1 text-xs text-accent font-semibold flex items-center gap-1.5">
@@ -670,12 +691,85 @@
                         <button type="button" id="admin-verify-btn" onclick="adminToggleVerify()" class="py-2.5 px-3 rounded-xl bg-sky-500 text-white text-xs font-bold">Выдать галочку ✓</button>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
-                        <p class="text-xs font-bold" data-i18n="admin_pulses_ctrl">Управление Пульсами ⚡</p>
-                        <div class="flex gap-2">
-                            <input type="number" id="admin-pulses-amount" value="500" class="w-24 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 font-bold outline-none">
-                            <button type="button" onclick="adminModifyPulses('add')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold" data-i18n="admin_add_btn">+ Добавить</button>
-                            <button type="button" onclick="adminModifyPulses('set')" class="flex-1 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold" data-i18n="admin_set_btn">Задать</button>
+                    <!-- Выдача и снятие прав администратора -->
+                    <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-extrabold text-amber-600 dark:text-amber-400" data-i18n="admin_rights_title">👑 Выдача админки</p>
+                            <span class="text-[10px] text-slate-400 font-semibold">@son42 — Главный</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="admin-grant-search" oninput="renderAdminRightsResults()" data-i18n-placeholder="admin_search_user_ph" placeholder="Поиск по @username или имени..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs outline-none ring-accent">
+                            <button type="button" id="admin-toggle-role-btn" onclick="adminToggleAdminRole()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0">Выдать админку</button>
+                        </div>
+                        <div id="admin-grant-search-results" class="space-y-1"></div>
+                        <div>
+                            <p class="text-[11px] font-bold text-slate-400 mb-1" data-i18n="admin_current_list_label">Текущие администраторы:</p>
+                            <div id="admin-current-admins-list" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Создание кастомных подарков -->
+                    <div class="p-3.5 rounded-2xl bg-accent-soft border border-accent/25 space-y-2.5">
+                        <p class="text-xs font-extrabold text-accent" data-i18n="admin_create_gift_title">🎁 Создать подарок для магазина</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1" data-i18n="admin_gift_name_lbl">Название подарка</label>
+                                <input type="text" id="admin-new-gift-name" oninput="updateAdminGiftPreview()" data-i18n-placeholder="admin_gift_name_ph" placeholder="Например: Золотой Тюлень" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-medium outline-none ring-accent">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1" data-i18n="admin_gift_price_lbl">Базовая цена (⚡)</label>
+                                <input type="number" id="admin-new-gift-price" value="500" min="1" oninput="updateAdminGiftPreview()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none ring-accent">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1" data-i18n="admin_gift_col_lbl">Коллекция</label>
+                                <select id="admin-new-gift-col-select" onchange="handleAdminGiftCollectionSelect()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold outline-none">
+                                    <option value="seals">🦭 Тюлени</option>
+                                    <option value="luxury">👑 Люкс</option>
+                                    <option value="phones">📱 Телефоны</option>
+                                    <option value="gadgets">🎧 Гаджеты</option>
+                                    <option value="auto">🏎️ Авто и Джеты</option>
+                                    <option value="space">🚀 Космос</option>
+                                    <option value="__new__">+ Новая коллекция...</option>
+                                </select>
+                            </div>
+                            <div id="admin-new-col-name-wrap" class="hidden">
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1" data-i18n="admin_new_col_lbl">Название новой коллекции</label>
+                                <input type="text" id="admin-new-gift-custom-col" oninput="updateAdminGiftPreview()" data-i18n-placeholder="admin_new_col_ph" placeholder="Например: ✨ Особые" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs font-medium outline-none ring-accent">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-bold text-slate-400" data-i18n="admin_gift_img_lbl">Изображение подарка (файл или URL)</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <label class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:opacity-90 text-xs font-bold cursor-pointer text-center flex-shrink-0 border border-slate-200/70 dark:border-slate-700">
+                                    <span data-i18n="admin_upload_gift_img">📁 Выбрать файл</span>
+                                    <input type="file" id="admin-gift-file-input" accept="image/*" class="hidden" onchange="handleAdminGiftImageUpload(event)">
+                                </label>
+                                <input type="url" id="admin-new-gift-url" oninput="handleAdminGiftUrlInput(this.value)" data-i18n-placeholder="admin_gift_url_ph" placeholder="Или вставьте прямую ссылку https://..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-xs outline-none ring-accent">
+                            </div>
+                        </div>
+
+                        <!-- Живой предпросмотр карточки нового подарка -->
+                        <div class="p-3 rounded-2xl bg-white/80 dark:bg-slate-900/80 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div id="admin-gift-preview-art" class="w-14 h-14 rounded-2xl bg-accent-soft flex items-center justify-center overflow-hidden flex-shrink-0 text-2xl">🎁</div>
+                                <div class="min-w-0">
+                                    <p id="admin-gift-preview-name" class="text-xs font-extrabold truncate">Новый подарок</p>
+                                    <p id="admin-gift-preview-col" class="text-[10px] text-slate-400 truncate">🦭 Тюлени</p>
+                                    <p id="admin-gift-preview-price" class="text-xs font-black text-amber-600 dark:text-amber-400 mt-0.5">500 ⚡</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="adminPublishCustomGift()" class="px-4 py-2.5 rounded-xl bg-accent hover:opacity-95 text-white text-xs font-extrabold shadow-md flex-shrink-0" data-i18n="admin_publish_gift_btn">Опубликовать в магазин</button>
+                        </div>
+
+                        <!-- Список созданных кастомных подарков -->
+                        <div class="pt-1">
+                            <p class="text-[11px] font-bold text-slate-400 mb-1.5" data-i18n="admin_custom_gifts_list_lbl">Созданные подарки в магазине:</p>
+                            <div id="admin-custom-gifts-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
                         </div>
                     </div>
 
@@ -836,6 +930,75 @@
                 <button type="button" onclick="closeDailyQuestsModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
             </div>
             <div id="daily-quests-list" class="space-y-2.5 max-h-[60dvh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: КОНТЕКСТНОЕ МЕНЮ СООБЩЕНИЯ (ДВОЙНОЙ ТАП / КЛИК) -->
+    <div id="message-context-modal" onclick="if(event.target === this) closeMessageContextMenu()" class="hidden fixed inset-0 z-[95] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="surface-panel rounded-t-3xl sm:rounded-3xl p-5 max-w-sm w-full space-y-4 safe-bottom shadow-2xl transition-all">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400" data-i18n="msg_actions_title">Действия с сообщением</span>
+                <button type="button" onclick="closeMessageContextMenu()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-xs font-bold">✕</button>
+            </div>
+
+            <!-- Превью выбранного сообщения -->
+            <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border-l-4 border-accent">
+                <p id="ctx-msg-author" class="text-[11px] font-extrabold text-accent truncate">Автор</p>
+                <p id="ctx-msg-preview" class="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">Сообщение</p>
+            </div>
+
+            <!-- Панель быстрых реакций -->
+            <div>
+                <p class="text-[11px] font-bold text-slate-400 mb-2" data-i18n="quick_reactions_label">Быстрая реакция</p>
+                <div id="ctx-reactions-bar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5"></div>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="space-y-2 pt-1">
+                <button type="button" onclick="triggerReplyFromContextMenu()" class="w-full py-3 px-4 rounded-2xl bg-accent text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 hover:opacity-95 transition">
+                    <span>↩️</span>
+                    <span data-i18n="reply_action_btn">Ответить на сообщение</span>
+                </button>
+                <button type="button" id="ctx-delete-msg-btn" onclick="openConfirmDeleteMessageModal()" class="hidden w-full py-3 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <span>🗑️</span>
+                    <span data-i18n="delete_msg_btn">Удалить сообщение</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ СООБЩЕНИЯ -->
+    <div id="confirm-delete-msg-modal" onclick="if(event.target === this) closeConfirmDeleteMessageModal()" class="hidden fixed inset-0 z-[105] bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl mx-auto">🗑️</div>
+            <div>
+                <h3 class="text-base font-extrabold" data-i18n="confirm_delete_title">Удалить сообщение у всех?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed" data-i18n="confirm_delete_desc">Это действие нельзя отменить. Сообщение исчезнет у всех участников чата.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeConfirmDeleteMessageModal()" class="py-3 rounded-2xl bg-black/5 dark:bg-white/10 text-xs font-bold hover:opacity-80 transition" data-i18n="cancel">Отмена</button>
+                <button type="button" onclick="confirmDeleteMessageForEveryone()" class="py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-md transition" data-i18n="delete_for_all_btn">Удалить у всех</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ПРОДАЖИ ПОДАРКА -->
+    <div id="confirm-sell-gift-modal" onclick="if(event.target === this) closeConfirmSellGiftModal()" class="hidden fixed inset-0 z-[105] bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="surface-panel rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+            <div id="sell-gift-preview-svg" class="pt-1"></div>
+            <div>
+                <h3 id="sell-gift-modal-title" class="text-base font-extrabold">Продать подарок?</h3>
+                <p id="sell-gift-modal-tier" class="text-xs font-semibold text-slate-400 mt-0.5">Уровень: Обычный</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="sell_payout_label">Вы получите по текущему биржевому курсу:</p>
+                <p id="sell-gift-modal-price" class="text-xl font-black text-amber-600 dark:text-amber-400 mt-0.5">+100 ⚡</p>
+            </div>
+            <p class="text-[11px] text-rose-500 dark:text-rose-400 font-medium leading-relaxed" data-i18n="sell_market_warning">⚠️ Продажа увеличит предложение на рынке и снизит биржевой курс этого подарка.</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeConfirmSellGiftModal()" class="py-3 rounded-2xl bg-black/5 dark:bg-white/10 text-xs font-bold hover:opacity-80 transition" data-i18n="cancel">Отмена</button>
+                <button type="button" onclick="confirmSellOwnedGift()" class="py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-md transition" data-i18n="confirm_sell_btn">Подтвердить продажу</button>
+            </div>
         </div>
     </div>
 
@@ -1042,7 +1205,32 @@
                 pwa_section_title: '📲 Приложение и уведомления',
                 pwa_section_sub: 'Установка на экран телефона и системные пуши в шторку',
                 pwa_install_btn: 'Установить на экран',
-                pwa_notify_btn: 'Включить уведомления'
+                pwa_notify_btn: 'Включить уведомления',
+                msg_actions_title: 'Действия с сообщением',
+                quick_reactions_label: 'Быстрая реакция (нажмите повторно, чтобы убрать)',
+                reply_action_btn: 'Ответить на сообщение',
+                delete_msg_btn: 'Удалить сообщение',
+                confirm_delete_title: 'Удалить сообщение у всех?',
+                confirm_delete_desc: 'Это действие нельзя отменить. Сообщение исчезнет у всех участников чата.',
+                delete_for_all_btn: 'Удалить у всех',
+                sell_payout_label: 'Вы получите по текущему биржевому курсу:',
+                sell_market_warning: '⚠️ Продажа увеличит предложение на рынке и снизит биржевой курс этого подарка.',
+                confirm_sell_btn: 'Подтвердить продажу',
+                admin_rights_title: '👑 Выдача админки',
+                admin_search_user_ph: 'Поиск по @username или имени...',
+                admin_current_list_label: 'Текущие администраторы:',
+                admin_create_gift_title: '🎁 Создать подарок для магазина',
+                admin_gift_name_lbl: 'Название подарка',
+                admin_gift_name_ph: 'Например: Золотой Тюлень',
+                admin_gift_price_lbl: 'Базовая цена (⚡)',
+                admin_gift_col_lbl: 'Коллекция',
+                admin_new_col_lbl: 'Название новой коллекции',
+                admin_new_col_ph: 'Например: ✨ Особые',
+                admin_gift_img_lbl: 'Изображение подарка (файл или URL)',
+                admin_upload_gift_img: '📁 Выбрать файл',
+                admin_gift_url_ph: 'Или вставьте прямую ссылку https://...',
+                admin_publish_gift_btn: 'Опубликовать в магазин',
+                admin_custom_gifts_list_lbl: 'Созданные подарки в магазине:'
             },
             en: {
                 app_name: 'Pulse',
@@ -1200,27 +1388,52 @@
                 pwa_section_title: '📲 App & Notifications',
                 pwa_section_sub: 'Install to home screen and receive system push alerts',
                 pwa_install_btn: 'Install App',
-                pwa_notify_btn: 'Enable Notifications'
+                pwa_notify_btn: 'Enable Notifications',
+                msg_actions_title: 'Message Actions',
+                quick_reactions_label: 'Quick Reaction (tap again to remove)',
+                reply_action_btn: 'Reply to Message',
+                delete_msg_btn: 'Delete Message',
+                confirm_delete_title: 'Delete message for everyone?',
+                confirm_delete_desc: 'This action cannot be undone. The message will disappear for all chat members.',
+                delete_for_all_btn: 'Delete for All',
+                sell_payout_label: 'You will receive at current market rate:',
+                sell_market_warning: '⚠️ Selling increases market supply and lowers the exchange rate of this gift.',
+                confirm_sell_btn: 'Confirm Sale',
+                admin_rights_title: '👑 Admin Permissions',
+                admin_search_user_ph: 'Search by @username or name...',
+                admin_current_list_label: 'Current administrators:',
+                admin_create_gift_title: '🎁 Create Store Gift',
+                admin_gift_name_lbl: 'Gift Name',
+                admin_gift_name_ph: 'e.g. Golden Seal',
+                admin_gift_price_lbl: 'Base Price (⚡)',
+                admin_gift_col_lbl: 'Collection',
+                admin_new_col_lbl: 'New Collection Name',
+                admin_new_col_ph: 'e.g. ✨ Special',
+                admin_gift_img_lbl: 'Gift Image (file or URL)',
+                admin_upload_gift_img: '📁 Choose File',
+                admin_gift_url_ph: 'Or paste direct image URL https://...',
+                admin_publish_gift_btn: 'Publish to Shop',
+                admin_custom_gifts_list_lbl: 'Created store gifts:'
             }
         };
 
-        // Каталог подарков (Телефоны, Пак «🦭 Тюлени», Гаджеты, Коллекция, Люкс, Авто, Космос)
-        const GIFT_CATALOG = [
+        // Каталог базовых подарков + динамические кастомные подарки из Firestore
+        const BASE_GIFT_CATALOG = [
             // Телефоны
-            { id: 'nokia3310', name: 'Nokia 3310', nameEn: 'Nokia 3310', cat: 'phones', basePrice: 15, c1: '#1e3a8a', c2: '#3b82f6' },
-            { id: 'pixel9a', name: 'Pixel 9a', nameEn: 'Pixel 9a', cat: 'phones', basePrice: 35, c1: '#065f46', c2: '#34d399' },
-            { id: 'galaxys25', name: 'Galaxy S25 Ultra', nameEn: 'Galaxy S25 Ultra', cat: 'phones', basePrice: 55, c1: '#1e293b', c2: '#94a3b8' },
-            { id: 'nothing3', name: 'Nothing Phone (3)', nameEn: 'Nothing Phone (3)', cat: 'phones', basePrice: 70, c1: '#18181b', c2: '#f43f5e' },
-            { id: 'iphone17pro', name: 'iPhone 17 Pro Max', nameEn: 'iPhone 17 Pro Max', cat: 'phones', basePrice: 85, c1: '#78350f', c2: '#fbbf24' },
-            { id: 'iphoneair', name: 'iPhone Air Glass', nameEn: 'iPhone Air Glass', cat: 'phones', basePrice: 100, c1: '#0369a1', c2: '#7dd3fc' },
+            { id: 'nokia3310', name: 'Nokia 3310', nameEn: 'Nokia 3310', cat: 'phones', basePrice: 80, c1: '#1e3a8a', c2: '#60a5fa' },
+            { id: 'pixel9a', name: 'Pixel 9a', nameEn: 'Pixel 9a', cat: 'phones', basePrice: 130, c1: '#065f46', c2: '#34d399' },
+            { id: 'galaxys25', name: 'Galaxy S25 Ultra', nameEn: 'Galaxy S25 Ultra', cat: 'phones', basePrice: 170, c1: '#1e293b', c2: '#94a3b8' },
+            { id: 'nothing3', name: 'Nothing Phone (3)', nameEn: 'Nothing Phone (3)', cat: 'phones', basePrice: 200, c1: '#18181b', c2: '#e4e4e7' },
+            { id: 'iphone17pro', name: 'iPhone 17 Pro', nameEn: 'iPhone 17 Pro', cat: 'phones', basePrice: 260, c1: '#78350f', c2: '#fbbf24' },
+            { id: 'iphoneair', name: 'iPhone 17 Air', nameEn: 'iPhone 17 Air', cat: 'phones', basePrice: 290, c1: '#0369a1', c2: '#7dd3fc' },
 
-            // Пак «🦭 Тюлени» (7 видов тюленей в векторном стиле)
-            { id: 'seal_nerpa', name: 'Байкальская нерпа', nameEn: 'Baikal Nerpa Seal', cat: 'seals', basePrice: 40, c1: '#475569', c2: '#cbd5e1' },
-            { id: 'seal_belek', name: 'Белёк (арктический)', nameEn: 'Arctic Harp Pup', cat: 'seals', basePrice: 65, c1: '#e2e8f0', c2: '#ffffff' },
-            { id: 'seal_fur', name: 'Морской котик', nameEn: 'Fur Seal', cat: 'seals', basePrice: 95, c1: '#292524', c2: '#78716c' },
-            { id: 'seal_spotted', name: 'Пятнистая ларга', nameEn: 'Spotted Larga Seal', cat: 'seals', basePrice: 130, c1: '#64748b', c2: '#f1f5f9' },
-            { id: 'seal_monk', name: 'Тюлень-монах', nameEn: 'Monk Seal', cat: 'seals', basePrice: 175, c1: '#57534e', c2: '#d6d3d1' },
-            { id: 'seal_walrus', name: 'Королевский морж', nameEn: 'Royal Walrus', cat: 'seals', basePrice: 230, c1: '#7c2d12', c2: '#fdba74' },
+            // Пак «🦭 Тюлени»
+            { id: 'seal_nerpa', name: 'Байкальская нерпа', nameEn: 'Baikal Nerpa', cat: 'seals', basePrice: 150, c1: '#334155', c2: '#94a3b8' },
+            { id: 'seal_belek', name: 'Пушистый Белёк', nameEn: 'Fluffy Harp Seal', cat: 'seals', basePrice: 175, c1: '#0284c7', c2: '#e0f2fe' },
+            { id: 'seal_fur', name: 'Морской котик', nameEn: 'Fur Seal', cat: 'seals', basePrice: 195, c1: '#292524', c2: '#78716c' },
+            { id: 'seal_spotted', name: 'Пятнистая ларга', nameEn: 'Spotted Larga', cat: 'seals', basePrice: 215, c1: '#475569', c2: '#cbd5e1' },
+            { id: 'seal_monk', name: 'Тюлень-монах', nameEn: 'Monk Seal', cat: 'seals', basePrice: 240, c1: '#78716c', c2: '#d6d3d1' },
+            { id: 'seal_walrus', name: 'Королевский морж', nameEn: 'Royal Walrus', cat: 'seals', basePrice: 275, c1: '#9a3412', c2: '#fdba74' },
             { id: 'seal_leopard', name: 'Морской леопард', nameEn: 'Leopard Seal', cat: 'seals', basePrice: 310, c1: '#0f172a', c2: '#38bdf8' },
 
             // Гаджеты
@@ -1248,6 +1461,14 @@
             { id: 'starship', name: 'Ракета Starship', nameEn: 'Starship Rocket', cat: 'space', basePrice: 4400, c1: '#334155', c2: '#f8fafc' },
             { id: 'infinity_core', name: 'Ядро Вселенной', nameEn: 'Infinity Core', cat: 'space', basePrice: 5000, c1: '#86198f', c2: '#fde047' }
         ];
+
+        function getAllGiftCatalog() {
+            return [...BASE_GIFT_CATALOG, ...(state.customGifts || [])];
+        }
+
+        function findGiftById(giftId) {
+            return getAllGiftCatalog().find(item => item.id === giftId) || BASE_GIFT_CATALOG[0];
+        }
 
         function getGiftName(g) {
             if (!g) return '';
@@ -1293,6 +1514,7 @@
         const AVATAR_EMOJIS = ['🦭','🦊','🐺','🐱','🦁','🐯','🐼','🐨','🐸','🦄','🐙','🚀','⚡','🔥','💎','👑','🎮','🎧','👾','🤖'];
         const AVATAR_COLORS = ['bg-indigo-500','bg-emerald-500','bg-rose-500','bg-amber-500','bg-sky-500','bg-purple-600','bg-pink-500','bg-slate-700'];
         const ACCENT_PRESETS = ['#6366f1','#0ea5e9','#10b981','#f59e0b','#f43f5e','#8b5cf6','#ec4899','#14b8a6'];
+        const QUICK_REACTIONS = ['❤️', '👍', '😂', '🔥', '😭', '😮', '👏', '⚡'];
 
         // Глобальное состояние приложения
         const state = {
@@ -1302,6 +1524,8 @@
             activeChatMessages: [],
             activeChatMeta: null,
             giftMarketStats: {},
+            customGifts: [],
+            adminDraftGiftImage: '',
             activeChatId: null,
             activeChatType: null,
             activeChatPartner: null,
@@ -1352,7 +1576,14 @@
             activeChatUnsub: null,
             activeChatMetaUnsub: null,
             heartbeatInt: null,
-            typingTimeout: null
+            typingTimeout: null,
+
+            replyToMessage: null,
+            contextMenuMessageId: null,
+            pendingDeleteMessageId: null,
+            pendingSellGiftIndex: -1,
+            lastTapMsgId: null,
+            lastTapTime: 0
         };
         window.state = state;
 
@@ -1370,7 +1601,12 @@
         }
 
         function isUserAdmin(user) {
-            return user && String(user.login || '').toLowerCase() === 'son42';
+            if (!user) return false;
+            return String(user.login || '').toLowerCase() === 'son42' || Boolean(user.isAdmin);
+        }
+
+        function isPrimarySuperAdmin(user) {
+            return Boolean(user && String(user.login || '').toLowerCase() === 'son42');
         }
 
         function isUserOnline(lastSeen) {
@@ -1671,6 +1907,13 @@
         }
 
         function renderGiftVectorSVG(giftObj, sizeClass = 'w-12 h-12') {
+            if (giftObj && giftObj.imageUrl) {
+                return `
+                    <div class="${sizeClass} mx-auto rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-500/20 to-amber-500/20 border border-white/25 flex items-center justify-center shadow-sm p-1">
+                        <img src="${escapeHTML(giftObj.imageUrl)}" alt="${escapeHTML(getGiftName(giftObj))}" class="w-full h-full object-contain rounded-xl">
+                    </div>
+                `;
+            }
             const uid = `${giftObj.id}_${Math.random().toString(36).slice(2, 6)}`;
             return `
                 <svg class="${sizeClass} mx-auto drop-shadow" viewBox="0 0 64 64" fill="none">
@@ -1687,8 +1930,11 @@
             `;
         }
 
-        // Значок подарка рядом с ником (маленькая векторная иконка)
+        // Значок подарка рядом с ником (маленькая векторная иконка или мини-картинка)
         function renderNickGiftBadgeSVG(giftObj) {
+            if (giftObj && giftObj.imageUrl) {
+                return `<img src="${escapeHTML(giftObj.imageUrl)}" alt="${escapeHTML(getGiftName(giftObj))}" class="w-4 h-4 rounded-md object-contain inline-block flex-shrink-0 drop-shadow-sm">`;
+            }
             return `
                 <svg class="w-4 h-4 inline-block flex-shrink-0 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
                     <rect x="4" y="4" width="56" height="56" rx="16" fill="${giftObj.c1}" fill-opacity="0.25"/>
@@ -1714,7 +1960,7 @@
                 out += `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-black flex-shrink-0" title="Подтверждённый аккаунт">✓</span>`;
             }
             if (user.nickGiftId) {
-                const g = GIFT_CATALOG.find(item => item.id === user.nickGiftId);
+                const g = getAllGiftCatalog().find(item => item.id === user.nickGiftId);
                 if (g) {
                     out += `<span class="inline-flex items-center justify-center flex-shrink-0" title="${escapeHTML(g.name)}">${renderNickGiftBadgeSVG(g)}</span>`;
                 }
@@ -2233,7 +2479,21 @@
                 }
             });
 
-            state.unsubscribes.push(unsubUsers, unsubChats, unsubMarket);
+            const unsubCustomGifts = onSnapshot(collection(db, 'custom_gifts'), (snap) => {
+                state.customGifts = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                if (!document.getElementById('gift-shop-modal').classList.contains('hidden')) {
+                    openGiftShopModal(document.getElementById('gift-recipient-select')?.value);
+                }
+                if (!document.getElementById('settings-modal').classList.contains('hidden') && isUserAdmin(state.currentUser)) {
+                    populateAdminSelectors();
+                    renderAdminCustomGiftsList();
+                }
+            });
+
+            state.unsubscribes.push(unsubUsers, unsubChats, unsubMarket, unsubCustomGifts);
         }
 
         function subscribeToActiveChat(chatId) {
@@ -2451,6 +2711,11 @@
             state.activeChatId = savedId;
             state.activeChatPartner = null;
             state.activeGroupObj = null;
+            cancelReplyToMessage();
+
+            showActiveChatPanel();
+            updateActiveChatHeader();
+            renderChatList();
 
             showActiveChatPanel();
             updateActiveChatHeader();
@@ -2468,6 +2733,11 @@
             state.activeChatPartner = partner;
             state.activeGroupObj = null;
             state.activeChatId = dmId;
+            cancelReplyToMessage();
+
+            document.getElementById('chat-search-input').value = '';
+            showActiveChatPanel();
+            updateActiveChatHeader();
 
             document.getElementById('chat-search-input').value = '';
             showActiveChatPanel();
@@ -2484,6 +2754,11 @@
             state.activeGroupObj = grp;
             state.activeChatPartner = null;
             state.activeChatId = grp.id;
+            cancelReplyToMessage();
+
+            showActiveChatPanel();
+            updateActiveChatHeader();
+            renderChatList();
 
             showActiveChatPanel();
             updateActiveChatHeader();
@@ -2609,7 +2884,7 @@
                         </div>
                     `;
                 } else if (m.type === 'gift') {
-                    const g = GIFT_CATALOG.find(item => item.id === m.giftId) || GIFT_CATALOG[0];
+                    const g = findGiftById(m.giftId);
                     bodyHTML = `
                         <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-center min-w-[175px]">
                             ${renderGiftVectorSVG(g, 'w-16 h-16')}
@@ -2630,19 +2905,55 @@
 
                 const canDeleteForAll = isMine || isUserAdmin(state.currentUser);
                 const deleteBtnHTML = canDeleteForAll
-                    ? `<button type="button" onclick="deleteMessageForEveryone('${m.id}')" class="ml-1.5 opacity-70 hover:opacity-100 text-[10px] underline" title="Удалить у всех">🗑️</button>`
+                    ? ''
                     : '';
 
+                // Блок цитаты ответа (Reply) внутри пузыря
+                let replyQuoteHTML = '';
+                if (m.replyTo && m.replyTo.id) {
+                    const quoteBg = isMine && m.type !== 'sticker' && m.type !== 'circle'
+                        ? 'bg-black/15 border-white/80 text-white'
+                        : 'bg-black/5 dark:bg-white/10 border-accent';
+                    replyQuoteHTML = `
+                        <div onclick="event.stopPropagation(); scrollToQuotedMessage('${escapeHTML(m.replyTo.id)}')" class="mb-1.5 px-2.5 py-1.5 rounded-xl border-l-4 ${quoteBg} cursor-pointer hover:opacity-85 transition text-left">
+                            <p class="text-[10px] font-extrabold truncate ${isMine && m.type !== 'sticker' && m.type !== 'circle' ? 'text-white' : 'text-accent'}">${escapeHTML(m.replyTo.senderName || 'Участник')}</p>
+                            <p class="text-[11px] truncate opacity-85">${escapeHTML(m.replyTo.previewText || '')}</p>
+                        </div>
+                    `;
+                }
+
+                // Блок реакций под пузырём
+                const reactionsMap = m.reactions || {};
+                const reactionEntries = Object.entries(reactionsMap).filter(([, uids]) => Array.isArray(uids) && uids.length > 0);
+                let reactionsHTML = '';
+                if (reactionEntries.length > 0) {
+                    reactionsHTML = `
+                        <div class="flex flex-wrap gap-1 mt-1 ${isMine ? 'justify-end' : 'justify-start'}">
+                            ${reactionEntries.map(([emoji, uids]) => {
+                                const reactedByMe = uids.includes(state.currentUser.id);
+                                return `
+                                    <button type="button" onclick="event.stopPropagation(); toggleMessageReaction('${m.id}', '${emoji}')" class="px-2 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 border transition ${reactedByMe ? 'bg-accent-soft border-accent text-accent shadow-xs' : 'surface-panel border-slate-200/70 dark:border-slate-700/70 hover:bg-black/5'}">
+                                        <span>${emoji}</span>
+                                        <span class="text-[10px]">${uids.length}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+
                 return `
-                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'} group">
-                        <div class="max-w-[84%] sm:max-w-[70%] ${bubbleClass}">
+                    <div id="msg-row-${m.id}" class="flex flex-col ${isMine ? 'items-end' : 'items-start'} group">
+                        <div ondblclick="openMessageContextMenu('${m.id}')" ontouchend="handleMessageTouchEnd(event, '${m.id}')" class="max-w-[84%] sm:max-w-[70%] ${bubbleClass} cursor-pointer select-none transition-transform active:scale-[0.99]" title="Двойной клик / тап для реакций, ответа и удаления">
                             ${senderTitle}
+                            ${replyQuoteHTML}
                             ${bodyHTML}
                             <div class="text-[10px] mt-1 flex items-center justify-end gap-1 ${isMine && m.type !== 'sticker' && m.type !== 'circle' ? 'text-white/75' : 'text-slate-400'}">
                                 <span>${time} ${isMine ? '✓✓' : ''}</span>
                                 ${deleteBtnHTML}
                             </div>
                         </div>
+                        ${reactionsHTML}
                     </div>
                 `;
             }).join('');
@@ -2650,10 +2961,163 @@
             container.scrollTop = container.scrollHeight;
         }
 
+        // Обработка двойного тапа на сенсорных экранах
+        window.handleMessageTouchEnd = function(event, messageId) {
+            if (event.target.closest('button, video, audio, img')) return;
+            const now = Date.now();
+            if (state.lastTapMsgId === messageId && (now - state.lastTapTime) < 340) {
+                event.preventDefault();
+                state.lastTapMsgId = null;
+                state.lastTapTime = 0;
+                openMessageContextMenu(messageId);
+            } else {
+                state.lastTapMsgId = messageId;
+                state.lastTapTime = now;
+            }
+        };
+
+        // Контекстное меню сообщения (реакции, ответ, удаление с подтверждением)
+        window.openMessageContextMenu = function(messageId) {
+            if (!state.currentUser || !state.activeChatId) return;
+            const msg = state.activeChatMessages.find(m => m.id === messageId);
+            if (!msg) return;
+
+            state.contextMenuMessageId = messageId;
+            const senderObj = state.allUsers.find(u => u.id === msg.senderId);
+            const authorName = msg.senderId === state.currentUser.id
+                ? `${state.currentUser.name} (${state.lang === 'en' ? 'You' : 'Вы'})`
+                : (senderObj?.name || msg.senderName || 'Участник');
+
+            document.getElementById('ctx-msg-author').textContent = authorName;
+            document.getElementById('ctx-msg-preview').textContent = getPreviewTextForPayload(msg) || 'Сообщение';
+
+            const reactionsMap = msg.reactions || {};
+            document.getElementById('ctx-reactions-bar').innerHTML = QUICK_REACTIONS.map(em => {
+                const isSelected = Array.isArray(reactionsMap[em]) && reactionsMap[em].includes(state.currentUser.id);
+                return `
+                    <button type="button" onclick="selectReactionFromContextMenu('${em}')" class="h-10 rounded-2xl text-xl flex items-center justify-center transition transform active:scale-90 ${isSelected ? 'bg-accent text-white shadow-md scale-105' : 'bg-black/5 dark:bg-white/10 hover:bg-accent-soft'}">${em}</button>
+                `;
+            }).join('');
+
+            const canDelete = (msg.senderId === state.currentUser.id) || isUserAdmin(state.currentUser);
+            document.getElementById('ctx-delete-msg-btn').classList.toggle('hidden', !canDelete);
+
+            playTone(620, 0.05, 'sine', 0.04);
+            document.getElementById('message-context-modal').classList.remove('hidden');
+        };
+
+        window.closeMessageContextMenu = function() {
+            document.getElementById('message-context-modal').classList.add('hidden');
+        };
+
+        window.selectReactionFromContextMenu = async function(emoji) {
+            const msgId = state.contextMenuMessageId;
+            closeMessageContextMenu();
+            if (msgId) await toggleMessageReaction(msgId, emoji);
+        };
+
+        window.toggleMessageReaction = async function(messageId, emoji) {
+            if (!state.currentUser || !state.activeChatId || !messageId) return;
+            const msg = state.activeChatMessages.find(m => m.id === messageId);
+            if (!msg) return;
+
+            const currentReactions = { ...(msg.reactions || {}) };
+            const list = Array.isArray(currentReactions[emoji]) ? [...currentReactions[emoji]] : [];
+            const idx = list.indexOf(state.currentUser.id);
+
+            if (idx >= 0) {
+                list.splice(idx, 1);
+            } else {
+                list.push(state.currentUser.id);
+            }
+
+            if (list.length > 0) {
+                currentReactions[emoji] = list;
+            } else {
+                delete currentReactions[emoji];
+            }
+
+            try {
+                await updateDoc(doc(db, 'chats', state.activeChatId, 'messages', messageId), {
+                    reactions: currentReactions
+                });
+                playTone(idx >= 0 ? 440 : 720, 0.06, 'sine', 0.05);
+            } catch (e) {
+                showToast('Не удалось обновить реакцию', 'error');
+            }
+        };
+
+        // Ответы на сообщения (Reply)
+        window.triggerReplyFromContextMenu = function() {
+            const msgId = state.contextMenuMessageId;
+            closeMessageContextMenu();
+            if (!msgId) return;
+            const msg = state.activeChatMessages.find(m => m.id === msgId);
+            if (!msg) return;
+
+            const senderObj = state.allUsers.find(u => u.id === msg.senderId);
+            const senderName = senderObj?.name || msg.senderName || 'Участник';
+            const previewText = getPreviewTextForPayload(msg) || 'Сообщение';
+
+            state.replyToMessage = {
+                id: msg.id,
+                senderName,
+                previewText
+            };
+
+            document.getElementById('reply-preview-author').textContent = `↩️ ${senderName}`;
+            document.getElementById('reply-preview-text').textContent = previewText;
+            document.getElementById('reply-preview-bar').classList.remove('hidden');
+            document.getElementById('message-input').focus();
+        };
+
+        window.cancelReplyToMessage = function() {
+            state.replyToMessage = null;
+            const bar = document.getElementById('reply-preview-bar');
+            if (bar) bar.classList.add('hidden');
+        };
+
+        window.scrollToQuotedMessage = function(targetMsgId) {
+            const row = document.getElementById(`msg-row-${targetMsgId}`);
+            if (!row) {
+                showToast(state.lang === 'en' ? 'Original message not found' : 'Исходное сообщение не найдено', 'info');
+                return;
+            }
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const bubble = row.firstElementChild;
+            if (bubble) {
+                bubble.classList.remove('msg-highlight-pulse');
+                void bubble.offsetWidth;
+                bubble.classList.add('msg-highlight-pulse');
+            }
+        };
+
+        // Подтверждение удаления сообщения у всех
+        window.openConfirmDeleteMessageModal = function() {
+            state.pendingDeleteMessageId = state.contextMenuMessageId;
+            closeMessageContextMenu();
+            if (!state.pendingDeleteMessageId) return;
+            document.getElementById('confirm-delete-msg-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmDeleteMessageModal = function() {
+            state.pendingDeleteMessageId = null;
+            document.getElementById('confirm-delete-msg-modal').classList.add('hidden');
+        };
+
+        window.confirmDeleteMessageForEveryone = async function() {
+            const msgId = state.pendingDeleteMessageId;
+            closeConfirmDeleteMessageModal();
+            if (msgId) await deleteMessageForEveryone(msgId);
+        };
+
         window.deleteMessageForEveryone = async function(messageId) {
             if (!state.currentUser || !state.activeChatId || !messageId) return;
             try {
                 await deleteDoc(doc(db, 'chats', state.activeChatId, 'messages', messageId));
+                if (state.replyToMessage && state.replyToMessage.id === messageId) {
+                    cancelReplyToMessage();
+                }
                 const remaining = state.activeChatMessages.filter(msg => msg.id !== messageId);
                 const lastRem = remaining[remaining.length - 1];
                 await updateDoc(doc(db, 'chats', state.activeChatId), {
@@ -2661,7 +3125,7 @@
                     lastMessageTime: lastRem ? (lastRem.createdAt || Date.now()) : Date.now()
                 }).catch(() => {});
                 playTone(320, 0.08, 'sine', 0.05);
-                showToast('Сообщение удалено у всех', 'info');
+                showToast(state.lang === 'en' ? 'Message deleted for everyone' : 'Сообщение удалено у всех', 'info');
             } catch (e) {
                 showToast('Не удалось удалить сообщение', 'error');
             }
@@ -2681,6 +3145,8 @@
             if (!state.currentUser || !state.activeChatId || state.currentUser.banned) return;
             const now = Date.now();
             const chatId = state.activeChatId;
+            const replyData = state.replyToMessage ? { ...state.replyToMessage } : null;
+            cancelReplyToMessage();
 
             const chatPatch = {
                 id: chatId,
@@ -2698,12 +3164,17 @@
 
             await setDoc(doc(db, 'chats', chatId), chatPatch, { merge: true });
 
-            await addDoc(collection(db, 'chats', chatId, 'messages'), {
+            const msgDoc = {
                 senderId: state.currentUser.id,
                 senderName: state.currentUser.name,
                 createdAt: now,
                 ...payload
-            });
+            };
+            if (replyData) {
+                msgDoc.replyTo = replyData;
+            }
+
+            await addDoc(collection(db, 'chats', chatId, 'messages'), msgDoc);
             trackDailyQuestProgress('messages_sent', 1);
             if (payload.type === 'voice' || payload.type === 'circle' || payload.type === 'photo' || payload.type === 'sticker') {
                 trackDailyQuestProgress('media_sent', 1);
@@ -3168,8 +3639,9 @@
 
             if (preselectUid) sel.value = preselectUid;
 
-            const cats = state.lang === 'en' ? [
-                { id: 'all', label: `All (${GIFT_CATALOG.length})` },
+            const allGifts = getAllGiftCatalog();
+            const baseCats = state.lang === 'en' ? [
+                { id: 'all', label: `All (${allGifts.length})` },
                 { id: 'seals', label: '🦭 Seals' },
                 { id: 'phones', label: '📱 Phones' },
                 { id: 'gadgets', label: '🎧 Gadgets' },
@@ -3177,7 +3649,7 @@
                 { id: 'auto', label: '🏎️ Auto & Jets' },
                 { id: 'space', label: '🚀 Space' }
             ] : [
-                { id: 'all', label: `Все (${GIFT_CATALOG.length})` },
+                { id: 'all', label: `Все (${allGifts.length})` },
                 { id: 'seals', label: '🦭 Тюлени' },
                 { id: 'phones', label: '📱 Телефоны' },
                 { id: 'gadgets', label: '🎧 Гаджеты' },
@@ -3185,8 +3657,20 @@
                 { id: 'auto', label: '🏎️ Авто и Джеты' },
                 { id: 'space', label: '🚀 Космос' }
             ];
+
+            // Динамически добавляем пользовательские коллекции из созданных в админке подарков
+            const knownCatIds = new Set(baseCats.map(c => c.id));
+            const dynamicCats = [];
+            (state.customGifts || []).forEach(cg => {
+                if (cg.cat && !knownCatIds.has(cg.cat)) {
+                    knownCatIds.add(cg.cat);
+                    dynamicCats.push({ id: cg.cat, label: cg.catLabel || cg.cat });
+                }
+            });
+            const cats = [...baseCats, ...dynamicCats];
+
             document.getElementById('gift-categories-bar').innerHTML = cats.map(c => `
-                <button type="button" onclick="selectGiftCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeGiftCategory === c.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${c.label}</button>
+                <button type="button" onclick="selectGiftCategory('${escapeHTML(c.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 ${state.activeGiftCategory === c.id ? 'bg-accent text-white' : 'bg-black/5 dark:bg-white/10'}">${escapeHTML(c.label)}</button>
             `).join('');
 
             renderGiftShopGrid();
@@ -3204,9 +3688,10 @@
 
         function renderGiftShopGrid() {
             const grid = document.getElementById('gift-shop-grid');
+            const allGifts = getAllGiftCatalog();
             const items = state.activeGiftCategory === 'all'
-                ? GIFT_CATALOG
-                : GIFT_CATALOG.filter(g => g.cat === state.activeGiftCategory);
+                ? allGifts
+                : allGifts.filter(g => g.cat === state.activeGiftCategory);
 
             grid.innerHTML = items.map(g => {
                 const price = getDynamicGiftPrice(g);
@@ -3232,7 +3717,7 @@
 
         window.buyAndSendGift = async function(giftId) {
             if (!state.currentUser) return;
-            const g = GIFT_CATALOG.find(item => item.id === giftId);
+            const g = getAllGiftCatalog().find(item => item.id === giftId);
             if (!g) return;
 
             const price = getDynamicGiftPrice(g);
@@ -3305,13 +3790,49 @@
             }
         };
 
+        // Открытие модального окна подтверждения продажи подарка
+        window.openConfirmSellGiftModal = function(giftIdx) {
+            if (!state.currentUser || !Array.isArray(state.currentUser.gifts)) return;
+            const owned = state.currentUser.gifts[giftIdx];
+            if (!owned) return;
+
+            const g = findGiftById(owned.giftId);
+            const tier = owned.tier || 0;
+            const tierInfo = UPGRADE_TIERS[tier];
+            const tierLabel = state.lang === 'en' ? tierInfo.nameEn : tierInfo.nameRu;
+            const sellPrice = getGiftSellPrice(g, tier);
+
+            state.pendingSellGiftIndex = giftIdx;
+            document.getElementById('sell-gift-preview-svg').innerHTML = renderGiftVectorSVG(g, 'w-20 h-20');
+            document.getElementById('sell-gift-modal-title').textContent = state.lang === 'en'
+                ? `Sell «${getGiftName(g)}»?`
+                : `Продать «${getGiftName(g)}»?`;
+            document.getElementById('sell-gift-modal-tier').textContent = state.lang === 'en'
+                ? `Rarity: ${tierLabel}`
+                : `Уровень редкости: ${tierLabel}`;
+            document.getElementById('sell-gift-modal-price').textContent = `+${sellPrice} ⚡`;
+
+            document.getElementById('confirm-sell-gift-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmSellGiftModal = function() {
+            state.pendingSellGiftIndex = -1;
+            document.getElementById('confirm-sell-gift-modal').classList.add('hidden');
+        };
+
+        window.confirmSellOwnedGift = async function() {
+            const idx = state.pendingSellGiftIndex;
+            closeConfirmSellGiftModal();
+            if (idx >= 0) await sellOwnedGift(idx);
+        };
+
         // Продажа подарка по текущему рыночному курсу с падением цены
         window.sellOwnedGift = async function(giftIdx) {
             if (!state.currentUser || !Array.isArray(state.currentUser.gifts)) return;
             const owned = state.currentUser.gifts[giftIdx];
             if (!owned) return;
 
-            const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
+            const g = findGiftById(owned.giftId);
             const tier = owned.tier || 0;
             const sellPrice = getGiftSellPrice(g, tier);
 
@@ -3369,7 +3890,7 @@
             state.upgradeChance = 55;
             state.isSpinning = false;
 
-            const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
+            const g = findGiftById(owned.giftId);
             const tierNameCur = state.lang === 'en' ? UPGRADE_TIERS[curTier].nameEn : UPGRADE_TIERS[curTier].nameRu;
             const tierNameNext = state.lang === 'en' ? UPGRADE_TIERS[curTier + 1].nameEn : UPGRADE_TIERS[curTier + 1].nameRu;
             document.getElementById('upgrade-subtitle').textContent = `${getGiftName(g)}: ${tierNameCur} → ${tierNameNext}`;
@@ -3431,7 +3952,7 @@
             await updateDoc(doc(db, 'users', state.currentUser.id), { pulses: increment(-cost) });
 
             const isWin = (Math.random() * 100) < state.upgradeChance;
-            const g = GIFT_CATALOG.find(item => item.id === owned.giftId) || GIFT_CATALOG[0];
+            const g = findGiftById(owned.giftId);
             renderRouletteStrip(g, isWin);
 
             const strip = document.getElementById('roulette-strip');
@@ -3527,7 +4048,7 @@
                 gGrid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-4">${t('no_gifts_yet')}</p>`;
             } else {
                 gGrid.innerHTML = gifts.map(item => {
-                    const g = GIFT_CATALOG.find(cat => cat.id === item.giftId) || GIFT_CATALOG[0];
+                    const g = findGiftById(item.giftId);
                     const tierInfo = UPGRADE_TIERS[item.tier || 0];
                     const tierLabel = state.lang === 'en' ? tierInfo.nameEn : tierInfo.nameRu;
                     return `
@@ -3768,7 +4289,7 @@
                 return;
             }
             grid.innerHTML = gifts.map((item, idx) => {
-                const g = GIFT_CATALOG.find(cat => cat.id === item.giftId) || GIFT_CATALOG[0];
+                const g = findGiftById(item.giftId);
                 const tier = item.tier || 0;
                 const tierInfo = UPGRADE_TIERS[tier];
                 const tierLabel = state.lang === 'en' ? tierInfo.nameEn : tierInfo.nameRu;
@@ -3784,7 +4305,7 @@
                         <div class="space-y-1">
                             ${tier < 4 ? `<button type="button" onclick="openUpgradeModal(${idx})" class="w-full py-1.5 rounded-xl bg-accent text-white text-[10px] font-bold">${t('upgrade_btn')}</button>` : '<span class="block text-[10px] font-bold text-amber-500">MAX</span>'}
                             <button type="button" onclick="equipGiftInNick('${g.id}')" class="w-full py-1.5 rounded-xl text-[10px] font-bold ${isEquipped ? 'bg-emerald-500 text-white' : 'bg-black/10 dark:bg-white/10'}">${isEquipped ? t('in_nick_btn') : t('to_nick_btn')}</button>
-                            <button type="button" onclick="sellOwnedGift(${idx})" class="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold">💰 ${t('sell_btn')} (${sellValue} ⚡)</button>
+                            <button type="button" onclick="openConfirmSellGiftModal(${idx})" class="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold">💰 ${t('sell_btn')} (${sellValue} ⚡)</button>
                         </div>
                     </div>
                 `;
@@ -3812,7 +4333,7 @@
             const sel = document.getElementById('edit-nick-gift-select');
             sel.innerHTML = `<option value="">${t('no_nick_badge_opt')}</option>` +
                 uniqueIds.map(gid => {
-                    const g = GIFT_CATALOG.find(item => item.id === gid);
+                    const g = getAllGiftCatalog().find(item => item.id === gid);
                     return g ? `<option value="${g.id}">${escapeHTML(getGiftName(g))}</option>` : '';
                 }).join('');
             sel.value = state.editNickGiftId || '';
@@ -3830,49 +4351,134 @@
         window.handleBannerUpload = async function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
-            state.editBanner = await compressImageFile(file, 480, 0.78);
-            showToast('Свой баннер загружен! Нажмите «Применить оформление»', 'success');
+            try {
+                const compressed = await compressImageFile(file, 640, 0.82);
+                state.editBanner = compressed;
+                showToast(state.lang === 'en' ? 'Custom banner uploaded!' : 'Свой баннер загружен!', 'success');
+            } catch (e) {
+                showToast('Не удалось загрузить баннер', 'error');
+            }
         };
 
+        window.saveProfileChanges = async function() {
+            if (!state.currentUser) return;
+            const newName = document.getElementById('edit-profile-name').value.trim();
+            const newBio = document.getElementById('edit-profile-bio').value.trim();
+            if (!newName) {
+                showToast(state.lang === 'en' ? 'Enter your name' : 'Введите имя', 'error');
+                return;
+            }
+
+            const patch = {
+                name: newName,
+                bio: newBio,
+                emoji: state.editEmoji,
+                color: state.editColor,
+                photoBase64: state.editPhotoBase64 || null,
+                cardColor: state.editCardColor || '',
+                banner: state.editBanner || '',
+                decorations: [...state.editDecorations],
+                nickGiftId: state.editNickGiftId || ''
+            };
+
+            try {
+                await updateDoc(doc(db, 'users', state.currentUser.id), patch);
+                Object.assign(state.currentUser, patch);
+                saveAccountToStorage(state.currentUser);
+                updateSidebarProfileUI();
+                renderSettingsMyGifts();
+                renderSettingsAccountsList();
+                showToast(state.lang === 'en' ? 'Profile saved!' : 'Профиль сохранён!', 'success');
+            } catch (e) {
+                showToast('Не удалось сохранить профиль', 'error');
+            }
+        };
+
+        function renderSettingsAccountsList() {
+            const listEl = document.getElementById('settings-accounts-list');
+            if (!listEl) return;
+            const accounts = Object.values(getSavedAccountsMap());
+            if (accounts.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Нет сохранённых аккаунтов</p>`;
+                return;
+            }
+
+            listEl.innerHTML = accounts.map(acc => {
+                const isCurrent = state.currentUser && acc.id === state.currentUser.id;
+                return `
+                    <div class="p-2.5 rounded-2xl ${isCurrent ? 'bg-accent-soft border border-accent/40' : 'bg-black/5 dark:bg-white/5'} flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${renderAvatarInnerHTML(acc, 'w-10 h-10 rounded-xl text-lg')}
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold truncate">${escapeHTML(acc.name)}</p>
+                                <p class="text-[11px] font-mono text-slate-400 truncate">@${escapeHTML(acc.login)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            ${isCurrent
+                                ? `<span class="px-2.5 py-1 rounded-xl bg-accent text-white text-[10px] font-bold">${t('active_acc_badge')}</span>`
+                                : `<button type="button" onclick="closeSettingsModal(); quickLoginSavedAccount('${acc.id}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-[11px] font-bold">${t('login_acc_btn')}</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        window.renderSettingsAccountsList = renderSettingsAccountsList;
+
         // =========================================================
-        // ЕЖЕДНЕВНЫЕ ЗАДАНИЯ ВМЕСТО КНОПКИ БОНУСА
+        // ЕЖЕДНЕВНЫЕ ЗАДАНИЯ (НАГРАДА В ПУЛЬСАХ)
         // =========================================================
-        const DAILY_QUEST_DEFS = [
-            { id: 'daily_login', key: 'login_days', title: 'Ежедневный вход в Пульс', titleEn: 'Daily Login to Pulse', desc: 'Зайдите в мессенджер сегодня', descEn: 'Open the messenger today', target: 1, reward: 30 },
-            { id: 'send_10_msgs', key: 'messages_sent', title: 'Активный собеседник', titleEn: 'Active Chatter', desc: 'Отправьте 10 сообщений в чаты или Избранное', descEn: 'Send 10 messages in chats or Saved Messages', target: 10, reward: 65 },
-            { id: 'send_3_media', key: 'media_sent', title: 'Медиа-мастер', titleEn: 'Media Master', desc: 'Отправьте 3 фото, голосовых, кружка или стикера', descEn: 'Send 3 photos, voice notes, circles, or stickers', target: 3, reward: 50 },
-            { id: 'buy_1_gift', key: 'gifts_bought', title: 'Коллекционер рынка', titleEn: 'Market Collector', desc: 'Купите 1 подарок в магазине (себе или другу)', descEn: 'Buy 1 gift in the shop (for yourself or a friend)', target: 1, reward: 80 }
+        const DAILY_QUESTS_CONFIG = [
+            { id: 'daily_login', titleRu: 'Зайти в Пульс сегодня', titleEn: 'Log into Pulse today', target: 1, reward: 30, autoComplete: true },
+            { id: 'messages_sent', titleRu: 'Отправить 10 сообщений', titleEn: 'Send 10 messages', target: 10, reward: 60 },
+            { id: 'media_sent', titleRu: 'Отправить 3 медиа, голосовых или стикера', titleEn: 'Send 3 media, voice notes or stickers', target: 3, reward: 50 },
+            { id: 'gifts_bought', titleRu: 'Купить или подарить подарок в магазине', titleEn: 'Buy or send a gift in the shop', target: 1, reward: 80 }
         ];
 
-        function getTodayDateKey() {
+        function getTodayQuestKey() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
-        function getDailyQuestProgressObj() {
-            if (!state.currentUser) return { date: getTodayDateKey(), counters: { login_days: 1 }, claimed: [] };
-            const today = getTodayDateKey();
-            const saved = state.currentUser.dailyQuests;
-            if (!saved || saved.date !== today) {
-                return { date: today, counters: { login_days: 1, messages_sent: 0, media_sent: 0, gifts_bought: 0 }, claimed: [] };
-            }
-            return {
-                date: today,
-                counters: { login_days: 1, ...(saved.counters || {}) },
-                claimed: Array.isArray(saved.claimed) ? saved.claimed : []
-            };
+        function loadDailyQuestsForUser() {
+            if (!state.currentUser) return { date: getTodayQuestKey(), progress: { daily_login: 1 }, claimed: {} };
+            const today = getTodayQuestKey();
+            const storageKey = `pulse_quests_${state.currentUser.id}`;
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.date === today) {
+                        parsed.progress = { daily_login: 1, ...(parsed.progress || {}) };
+                        parsed.claimed = parsed.claimed || {};
+                        state.dailyQuestsState = parsed;
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            const fresh = { date: today, progress: { daily_login: 1 }, claimed: {} };
+            state.dailyQuestsState = fresh;
+            saveDailyQuestsForUser();
+            return fresh;
         }
 
-        async function trackDailyQuestProgress(counterKey, amount = 1) {
+        function saveDailyQuestsForUser() {
+            if (!state.currentUser || !state.dailyQuestsState) return;
+            try {
+                localStorage.setItem(`pulse_quests_${state.currentUser.id}`, JSON.stringify(state.dailyQuestsState));
+            } catch (e) {}
+        }
+
+        function trackDailyQuestProgress(questId, amount = 1) {
             if (!state.currentUser) return;
-            const dq = getDailyQuestProgressObj();
-            dq.counters[counterKey] = (dq.counters[counterKey] || 0) + amount;
-            state.currentUser.dailyQuests = dq;
-            await updateDoc(doc(db, 'users', state.currentUser.id), { dailyQuests: dq }).catch(() => {});
+            const qState = loadDailyQuestsForUser();
+            qState.progress[questId] = (qState.progress[questId] || 0) + amount;
+            saveDailyQuestsForUser();
         }
 
         window.openDailyQuestsModal = function() {
-            if (!state.currentUser) return;
+            loadDailyQuestsForUser();
             renderDailyQuestsList();
             document.getElementById('daily-quests-modal').classList.remove('hidden');
         };
@@ -3882,35 +4488,37 @@
         };
 
         function renderDailyQuestsList() {
-            const box = document.getElementById('daily-quests-list');
-            const dq = getDailyQuestProgressObj();
+            const container = document.getElementById('daily-quests-list');
+            if (!container) return;
+            const qState = loadDailyQuestsForUser();
 
-            box.innerHTML = DAILY_QUEST_DEFS.map(q => {
-                const cur = Math.min(q.target, dq.counters[q.key] || 0);
+            container.innerHTML = DAILY_QUESTS_CONFIG.map(q => {
+                const cur = Math.min(q.target, qState.progress[q.id] || (q.autoComplete ? 1 : 0));
+                const done = cur >= q.target;
+                const claimed = Boolean(qState.claimed[q.id]);
                 const pct = Math.round((cur / q.target) * 100);
-                const isClaimed = dq.claimed.includes(q.id);
-                const isReady = cur >= q.target && !isClaimed;
+                const title = state.lang === 'en' ? q.titleEn : q.titleRu;
 
-                let actionBtn = '';
-                if (isClaimed) {
-                    actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">${state.lang === 'en' ? '✓ Claimed' : '✓ Получено'}</span>`;
-                } else if (isReady) {
-                    actionBtn = `<button type="button" onclick="claimDailyQuestReward('${q.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm animate-pulse">${state.lang === 'en' ? 'Claim' : 'Забрать'} +${q.reward} ⚡</button>`;
+                let actionHTML = '';
+                if (claimed) {
+                    actionHTML = `<span class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-slate-400 text-xs font-bold">${state.lang === 'en' ? '✓ Claimed' : '✓ Получено'}</span>`;
+                } else if (done) {
+                    actionHTML = `<button type="button" onclick="claimDailyQuestReward('${q.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm">${state.lang === 'en' ? 'Claim' : 'Забрать'} +${q.reward} ⚡</button>`;
                 } else {
-                    actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-slate-400 text-xs font-bold">${cur} / ${q.target}</span>`;
+                    actionHTML = `<span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">+${q.reward} ⚡</span>`;
                 }
 
                 return `
-                    <div class="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border ${isReady ? 'border-amber-500/50' : 'border-transparent'} space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <p class="text-xs font-extrabold">${state.lang === 'en' ? q.titleEn : q.title}</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">${state.lang === 'en' ? q.descEn : q.desc}</p>
-                            </div>
-                            <div class="flex-shrink-0">${actionBtn}</div>
+                    <div class="p-3 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-extrabold">${escapeHTML(title)}</p>
+                            ${actionHTML}
                         </div>
-                        <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                            <div class="h-full bg-accent transition-all" style="width:${pct}%"></div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                                <div class="h-full bg-accent rounded-full transition-all" style="width:${pct}%"></div>
+                            </div>
+                            <span class="text-[11px] font-mono font-bold text-slate-400">${cur}/${q.target}</span>
                         </div>
                     </div>
                 `;
@@ -3919,85 +4527,46 @@
 
         window.claimDailyQuestReward = async function(questId) {
             if (!state.currentUser) return;
-            const q = DAILY_QUEST_DEFS.find(item => item.id === questId);
+            const q = DAILY_QUESTS_CONFIG.find(item => item.id === questId);
             if (!q) return;
+            const qState = loadDailyQuestsForUser();
+            const cur = qState.progress[q.id] || (q.autoComplete ? 1 : 0);
+            if (cur < q.target || qState.claimed[q.id]) return;
 
-            const dq = getDailyQuestProgressObj();
-            const cur = dq.counters[q.key] || 0;
-            if (cur < q.target || dq.claimed.includes(q.id)) return;
-
-            dq.claimed.push(q.id);
-            state.currentUser.dailyQuests = dq;
-
-            await updateDoc(doc(db, 'users', state.currentUser.id), {
-                dailyQuests: dq,
-                pulses: increment(q.reward)
-            });
-
-            document.getElementById('settings-pulses-count').textContent = (state.currentUser.pulses ?? 0) + q.reward;
-            renderDailyQuestsList();
-            playTone(780, 0.15, 'sine', 0.1);
-            showToast(`Награда получена: +${q.reward} ⚡ Пульсов!`, 'success');
-        };
-
-        window.saveProfileChanges = async function() {
-            if (!state.currentUser) return;
-            const newName = document.getElementById('edit-profile-name').value.trim();
-            const newBio = document.getElementById('edit-profile-bio').value.trim();
-            if (!newName) { showToast('Имя не может быть пустым', 'error'); return; }
+            qState.claimed[q.id] = true;
+            saveDailyQuestsForUser();
 
             try {
-                const patch = {
-                    name: newName,
-                    bio: newBio,
-                    emoji: state.editEmoji,
-                    color: state.editColor,
-                    photoBase64: state.editPhotoBase64 || null,
-                    cardColor: state.editCardColor || '',
-                    banner: state.editBanner || '',
-                    decorations: state.editDecorations,
-                    nickGiftId: state.editNickGiftId || ''
-                };
-                await updateDoc(doc(db, 'users', state.currentUser.id), patch);
-                Object.assign(state.currentUser, patch);
+                await updateDoc(doc(db, 'users', state.currentUser.id), { pulses: increment(q.reward) });
+                state.currentUser.pulses = (state.currentUser.pulses ?? 0) + q.reward;
                 updateSidebarProfileUI();
-                closeSettingsModal();
-                showToast('Настройки профиля сохранены!', 'success');
-            } catch (err) {
-                showToast('Ошибка сохранения профиля', 'error');
+                const balEl = document.getElementById('settings-pulses-count');
+                if (balEl) balEl.textContent = state.currentUser.pulses;
+                renderDailyQuestsList();
+                playTone(840, 0.14, 'sine', 0.09);
+                showToast(`+${q.reward} ⚡ ${state.lang === 'en' ? 'Pulses claimed!' : 'Пульсов получено за задание!'}`, 'success');
+            } catch (e) {
+                qState.claimed[q.id] = false;
+                saveDailyQuestsForUser();
+                showToast('Не удалось начислить награду', 'error');
             }
         };
 
-        function renderSettingsAccountsList() {
-            const accounts = Object.values(getSavedAccountsMap());
-            document.getElementById('settings-accounts-list').innerHTML = accounts.map(acc => {
-                const isCurrent = state.currentUser && acc.id === state.currentUser.id;
-                return `
-                    <div class="p-2.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            ${renderAvatarInnerHTML(acc, 'w-10 h-10 rounded-xl text-lg')}
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold truncate">${escapeHTML(acc.name)}</p>
-                                <p class="text-[11px] font-mono text-slate-400">@${escapeHTML(acc.login)}</p>
-                            </div>
-                        </div>
-                        ${isCurrent
-                            ? `<span class="text-[11px] font-bold text-emerald-500 px-2.5 py-1 rounded-xl bg-emerald-500/15">${t('active_acc_badge')}</span>`
-                            : `<button type="button" onclick="closeSettingsModal(); quickLoginSavedAccount('${acc.id}')" class="px-3 py-1.5 rounded-xl bg-accent text-white text-xs font-bold">${t('login_acc_btn')}</button>`
-                        }
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Функции панели управления для @son42
+        // Функции панели управления для администраторов (@son42 и назначенных админов)
         function populateAdminSelectors() {
             const userSel = document.getElementById('admin-target-user');
-            userSel.innerHTML = state.allUsers.map(u => `<option value="${u.id}">${escapeHTML(u.name)} (@${escapeHTML(u.login)})</option>`).join('');
+            const prevSelected = userSel.value;
+            userSel.innerHTML = state.allUsers.map(u => `<option value="${u.id}">${escapeHTML(u.name)} (@${escapeHTML(u.login)})${isUserAdmin(u) ? ' 👑' : ''}</option>`).join('');
+            if (prevSelected && state.allUsers.some(u => u.id === prevSelected)) {
+                userSel.value = prevSelected;
+            }
 
-            document.getElementById('admin-gift-select').innerHTML = GIFT_CATALOG.map(g => `<option value="${g.id}">${escapeHTML(getGiftName(g))}</option>`).join('');
+            document.getElementById('admin-gift-select').innerHTML = getAllGiftCatalog().map(g => `<option value="${g.id}">${escapeHTML(getGiftName(g))}</option>`).join('');
             document.getElementById('admin-decor-select').innerHTML = PROFILE_DECORATIONS.map(d => `<option value="${d.id}">${state.lang === 'en' ? d.nameEn : d.name}</option>`).join('');
             syncAdminTargetState();
+            renderCurrentAdminsList();
+            renderAdminCustomGiftsList();
+            updateAdminGiftPreview();
         }
 
         window.syncAdminTargetState = function() {
@@ -4006,13 +4575,253 @@
             if (!target) return;
             document.getElementById('admin-ban-btn').textContent = target.banned ? 'Разбанить' : 'Забанить';
             document.getElementById('admin-verify-btn').textContent = target.verified ? 'Снять галочку' : 'Выдать галочку ✓';
+
+            const roleBtn = document.getElementById('admin-toggle-role-btn');
+            if (roleBtn) {
+                if (isPrimarySuperAdmin(target)) {
+                    roleBtn.disabled = true;
+                    roleBtn.className = 'px-3 py-2 rounded-xl bg-slate-400/40 text-slate-500 text-xs font-extrabold cursor-not-allowed flex-shrink-0';
+                    roleBtn.textContent = 'Главный админ';
+                } else {
+                    roleBtn.disabled = false;
+                    if (target.isAdmin) {
+                        roleBtn.className = 'px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0';
+                        roleBtn.textContent = state.lang === 'en' ? 'Revoke Admin' : 'Снять админку';
+                    } else {
+                        roleBtn.className = 'px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0';
+                        roleBtn.textContent = state.lang === 'en' ? 'Grant Admin' : 'Выдать админку';
+                    }
+                }
+            }
+        };
+
+        function renderCurrentAdminsList() {
+            const box = document.getElementById('admin-current-admins-list');
+            if (!box) return;
+            const admins = state.allUsers.filter(u => isUserAdmin(u));
+            box.innerHTML = admins.map(adm => {
+                const isMain = isPrimarySuperAdmin(adm);
+                return `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-amber-500/30 text-[11px] font-bold">
+                        <span>👑 ${escapeHTML(adm.name)}</span>
+                        <span class="font-mono text-slate-400">@${escapeHTML(adm.login)}</span>
+                        ${!isMain ? `<button type="button" onclick="adminSetUserAdminRole('${adm.id}', false)" class="ml-1 text-rose-500 hover:text-rose-600 font-black" title="Снять админку">✕</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.renderAdminRightsResults = function() {
+            const inp = document.getElementById('admin-grant-search');
+            const box = document.getElementById('admin-grant-search-results');
+            if (!inp || !box) return;
+            const q = inp.value.trim().toLowerCase().replace(/^@+/, '');
+            if (!q) {
+                box.innerHTML = '';
+                return;
+            }
+            const matches = state.allUsers.filter(u =>
+                u.login.toLowerCase().includes(q) || u.name.toLowerCase().includes(q)
+            ).slice(0, 5);
+
+            box.innerHTML = matches.map(u => {
+                const isMain = isPrimarySuperAdmin(u);
+                const hasAdmin = Boolean(u.isAdmin);
+                return `
+                    <div class="p-2 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold truncate">${escapeHTML(u.name)} <span class="font-mono text-slate-400">@${escapeHTML(u.login)}</span></span>
+                        ${isMain
+                            ? `<span class="text-[10px] font-extrabold text-amber-500">Главный</span>`
+                            : `<button type="button" onclick="adminSetUserAdminRole('${u.id}', ${!hasAdmin})" class="px-2.5 py-1 rounded-lg ${hasAdmin ? 'bg-rose-500 text-white' : 'bg-amber-500 text-white'} text-[11px] font-bold">${hasAdmin ? 'Снять админку' : 'Выдать админку'}</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.adminToggleAdminRole = async function() {
+            if (!isUserAdmin(state.currentUser)) return;
+            const uid = document.getElementById('admin-target-user').value;
+            const target = state.allUsers.find(u => u.id === uid);
+            if (!target || isPrimarySuperAdmin(target)) return;
+            await adminSetUserAdminRole(uid, !target.isAdmin);
+        };
+
+        window.adminSetUserAdminRole = async function(uid, makeAdmin) {
+            if (!isUserAdmin(state.currentUser)) return;
+            const target = state.allUsers.find(u => u.id === uid);
+            if (!target) return;
+            if (isPrimarySuperAdmin(target)) {
+                showToast('Главного администратора @son42 нельзя лишить прав', 'error');
+                return;
+            }
+            try {
+                await updateDoc(doc(db, 'users', uid), {
+                    isAdmin: Boolean(makeAdmin),
+                    verified: Boolean(makeAdmin) ? true : Boolean(target.verified)
+                });
+                target.isAdmin = Boolean(makeAdmin);
+                syncAdminTargetState();
+                renderCurrentAdminsList();
+                renderAdminRightsResults();
+                showToast(makeAdmin ? `👑 Админка выдана @${target.login}!` : `Права администратора сняты с @${target.login}`, 'success');
+            } catch (e) {
+                showToast('Не удалось изменить права администратора', 'error');
+            }
+        };
+
+        // Создание кастомных подарков в админ-панели
+        window.handleAdminGiftCollectionSelect = function() {
+            const sel = document.getElementById('admin-new-gift-col-select');
+            const wrap = document.getElementById('admin-new-col-name-wrap');
+            if (!sel || !wrap) return;
+            wrap.classList.toggle('hidden', sel.value !== '__new__');
+            updateAdminGiftPreview();
+        };
+
+        window.handleAdminGiftImageUpload = async function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 256, 0.86);
+                state.adminDraftGiftImage = compressed;
+                const urlInp = document.getElementById('admin-new-gift-url');
+                if (urlInp) urlInp.value = '';
+                updateAdminGiftPreview();
+                showToast('Изображение подарка загружено!', 'success');
+            } catch (e) {
+                showToast('Не удалось обработать изображение', 'error');
+            }
+        };
+
+        window.handleAdminGiftUrlInput = function(urlVal) {
+            state.adminDraftGiftImage = urlVal.trim();
+            updateAdminGiftPreview();
+        };
+
+        window.updateAdminGiftPreview = function() {
+            const nameVal = document.getElementById('admin-new-gift-name')?.value.trim() || 'Новый подарок';
+            const priceVal = Math.max(1, parseInt(document.getElementById('admin-new-gift-price')?.value, 10) || 500);
+            const colSel = document.getElementById('admin-new-gift-col-select');
+            let colLabel = '🦭 Тюлени';
+            if (colSel) {
+                if (colSel.value === '__new__') {
+                    colLabel = document.getElementById('admin-new-gift-custom-col')?.value.trim() || '✨ Особые';
+                } else {
+                    colLabel = colSel.options[colSel.selectedIndex]?.text || colSel.value;
+                }
+            }
+
+            const prevName = document.getElementById('admin-gift-preview-name');
+            const prevCol = document.getElementById('admin-gift-preview-col');
+            const prevPrice = document.getElementById('admin-gift-preview-price');
+            const prevArt = document.getElementById('admin-gift-preview-art');
+
+            if (prevName) prevName.textContent = nameVal;
+            if (prevCol) prevCol.textContent = colLabel;
+            if (prevPrice) prevPrice.textContent = `${priceVal} ⚡`;
+            if (prevArt) {
+                if (state.adminDraftGiftImage) {
+                    prevArt.innerHTML = `<img src="${escapeHTML(state.adminDraftGiftImage)}" alt="Preview" class="w-full h-full object-contain p-1">`;
+                } else {
+                    prevArt.innerHTML = '🎁';
+                }
+            }
+        };
+
+        window.adminPublishCustomGift = async function() {
+            if (!isUserAdmin(state.currentUser)) return;
+            const name = document.getElementById('admin-new-gift-name').value.trim();
+            const basePrice = Math.max(1, parseInt(document.getElementById('admin-new-gift-price').value, 10) || 0);
+            const colSel = document.getElementById('admin-new-gift-col-select');
+            const imageUrl = (state.adminDraftGiftImage || document.getElementById('admin-new-gift-url').value || '').trim();
+
+            if (!name) {
+                showToast('Введите название подарка', 'error');
+                return;
+            }
+            if (!imageUrl) {
+                showToast('Загрузите изображение подарка или вставьте ссылку URL', 'error');
+                return;
+            }
+
+            let cat = colSel.value;
+            let catLabel = colSel.options[colSel.selectedIndex]?.text || cat;
+            if (cat === '__new__') {
+                const customColName = document.getElementById('admin-new-gift-custom-col').value.trim();
+                if (!customColName) {
+                    showToast('Введите название новой коллекции', 'error');
+                    return;
+                }
+                catLabel = customColName;
+                cat = 'col_' + customColName.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '_').replace(/^_|_$/g, '') + '_' + Date.now().toString(36).slice(-3);
+            }
+
+            const giftId = 'cgift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const newGiftObj = {
+                id: giftId,
+                name,
+                nameEn: name,
+                cat,
+                catLabel,
+                basePrice,
+                imageUrl,
+                c1: '#6366f1',
+                c2: '#fbbf24',
+                createdBy: state.currentUser.login,
+                createdAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(db, 'custom_gifts', giftId), newGiftObj);
+                document.getElementById('admin-new-gift-name').value = '';
+                document.getElementById('admin-new-gift-url').value = '';
+                document.getElementById('admin-gift-file-input').value = '';
+                state.adminDraftGiftImage = '';
+                updateAdminGiftPreview();
+                showToast(`🎁 Подарок «${name}» добавлен в магазин!`, 'success');
+            } catch (e) {
+                showToast('Не удалось опубликовать подарок (проверьте размер фото)', 'error');
+            }
+        };
+
+        function renderAdminCustomGiftsList() {
+            const box = document.getElementById('admin-custom-gifts-list');
+            if (!box) return;
+            const list = state.customGifts || [];
+            if (list.length === 0) {
+                box.innerHTML = `<p class="text-[11px] text-slate-400">Пока нет созданных подарков</p>`;
+                return;
+            }
+            box.innerHTML = list.map(g => `
+                <div class="p-2 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <img src="${escapeHTML(g.imageUrl)}" class="w-8 h-8 rounded-lg object-contain bg-black/5 flex-shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${escapeHTML(g.name)}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${escapeHTML(g.catLabel || g.cat)} · ${g.basePrice} ⚡</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="adminDeleteCustomGift('${g.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500 hover:text-white text-rose-500 text-[10px] font-bold flex-shrink-0 transition">Удалить</button>
+                </div>
+            `).join('');
+        }
+
+        window.adminDeleteCustomGift = async function(giftId) {
+            if (!isUserAdmin(state.currentUser)) return;
+            try {
+                await deleteDoc(doc(db, 'custom_gifts', giftId));
+                showToast('Подарок удалён из магазина', 'info');
+            } catch (e) {
+                showToast('Не удалось удалить подарок', 'error');
+            }
         };
 
         window.adminToggleBan = async function() {
             if (!isUserAdmin(state.currentUser)) return;
             const uid = document.getElementById('admin-target-user').value;
             const target = state.allUsers.find(u => u.id === uid);
-            if (!target || isUserAdmin(target)) return;
+            if (!target || isPrimarySuperAdmin(target)) return;
             await updateDoc(doc(db, 'users', uid), { banned: !target.banned });
             syncAdminTargetState();
             showToast(target.banned ? 'Пользователь разблокирован' : 'Пользователь заблокирован', 'success');

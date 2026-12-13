@@ -1,0 +1,19 @@
+{
+  "name": "Пульс — Мессенджер",
+  "short_name": "Пульс",
+  "description": "Облачный мессенджер Пульс с подарками и группами",
+  "start_url": "/Pulse-Messanger/",
+  "scope": "/Pulse-Messanger/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "https://placehold.co/512x512/6366f1/fde047.png?text=⚡",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
